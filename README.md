@@ -268,3 +268,161 @@ JobPost
 ```
 
 A column is empty when the job board doesn't provide it.
+
+---
+
+## FastAPI Backend for JobSpy Scraper
+
+A robust, concurrent-safe FastAPI backend wraps the Python scraper with asynchronous background execution, thread-isolated logging, bounded worker limits, and CSV export management.
+
+### 1. Python Environment Setup & Dependency Installation
+
+Ensure Python >= 3.10 is installed.
+
+```bash
+# Optional: create and activate a virtual environment
+python3 -m venv .venv
+source .venv/bin/activate
+
+# Install backend dependencies
+pip install -r backend/requirements.txt
+```
+
+### 2. Environment Configuration
+
+Copy the example environment configuration:
+
+```bash
+cp backend/.env.example backend/.env
+```
+
+Available environment variables:
+| Variable | Default | Description |
+|---|---|---|
+| `PROJECT_NAME` | `JobSpy Scraper API` | Application title |
+| `VERSION` | `1.0.0` | API version |
+| `SCRAPER_OUTPUT_DIR` | `outputs` | Server directory where exported CSV files are stored |
+| `ALLOWED_ORIGINS` | `http://localhost:3000,http://localhost:5173,http://localhost:5174` | Comma-separated list of allowed CORS frontend origins |
+| `MAX_CONCURRENT_SCRAPES` | `2` | Bounded ThreadPool worker count |
+| `MAX_QUEUED_SCRAPES` | `10` | Maximum queued tasks allowed before returning HTTP 429 |
+| `DEFAULT_JOBS_PER_MODULE` | `100` | Default job target count per category |
+| `DEFAULT_HOURS_OLD` | `24` | Default lookback window in hours |
+| `DEFAULT_MAX_SEARCHES_PER_PLATFORM` | `5` | Platform call budget per category |
+
+### 3. Running the FastAPI Server
+
+Launch the development server with Uvicorn:
+
+```bash
+uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload
+```
+
+Interactive OpenAPI documentation is available at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+### 4. API Endpoints & Usage Examples
+
+#### Check Health
+```bash
+curl -X GET http://localhost:8000/health
+```
+Response:
+```json
+{
+  "status": "healthy",
+  "scraper_available": true,
+  "version": "1.0.0",
+  "supported_modules": ["SAP FICO", "SAP MM", ...],
+  "supported_countries": ["australia", "canada", "india", ...],
+  "active_scrapes": 0,
+  "queued_scrapes": 0
+}
+```
+
+#### Enqueue a Scrape Task
+```bash
+curl -X POST http://localhost:8000/api/scrapes \
+  -H "Content-Type: application/json" \
+  -d '{
+    "categories": ["SAP FICO"],
+    "location": "India",
+    "jobs_per_category": 20,
+    "hours_old": 24,
+    "sites": ["linkedin", "indeed"],
+    "max_searches_per_platform": 5,
+    "include_job_link": true
+  }'
+```
+Response (`202 Accepted`):
+```json
+{
+  "scrape_id": "c8d0e53a-692b-426b-a25e-04f86f874c77",
+  "status": "queued",
+  "message": "Scrape task created and queued for background execution.",
+  "created_at": "2026-10-22T12:00:00Z"
+}
+```
+
+#### Poll Scrape Status & Results
+```bash
+curl -X GET http://localhost:8000/api/scrapes/c8d0e53a-692b-426b-a25e-04f86f874c77
+```
+Response:
+```json
+{
+  "scrape_id": "c8d0e53a-692b-426b-a25e-04f86f874c77",
+  "status": "completed",
+  "created_at": "2026-10-22T12:00:00Z",
+  "started_at": "2026-10-22T12:00:01Z",
+  "completed_at": "2026-10-22T12:05:30Z",
+  "categories": ["SAP FICO"],
+  "location": "India",
+  "jobs_per_category": 20,
+  "total_jobs": 20,
+  "module_counts": {"SAP FICO": 20},
+  "error": null,
+  "warnings": [],
+  "output_file": "scrape_c8d0e53a-692b-426b-a25e-04f86f874c77.csv",
+  "progress_info": "Scraping completed successfully. Collected 20 total jobs."
+}
+```
+
+#### Stream Isolated Per-Job Logs
+```bash
+curl -X GET "http://localhost:8000/api/scrapes/c8d0e53a-692b-426b-a25e-04f86f874c77/logs?limit=50"
+```
+
+#### Download Export CSV
+```bash
+curl -O -J http://localhost:8000/api/scrapes/c8d0e53a-692b-426b-a25e-04f86f874c77/export
+```
+- Schema: 24 standard columns, or 25 columns when `include_job_link=true`.
+- Path traversal protection ensures only files within the configured `SCRAPER_OUTPUT_DIR` can be retrieved.
+
+#### Request Safe Stop
+```bash
+curl -X POST http://localhost:8000/api/scrapes/c8d0e53a-692b-426b-a25e-04f86f874c77/stop
+```
+
+### 5. Output CSV Location
+Output files are uniquely named (`scrape_{scrape_id}.csv`) and saved server-side inside the directory defined by `SCRAPER_OUTPUT_DIR` (by default, `backend/outputs/`). Server file paths are never exposed in API responses.
+
+### 6. Known Limitations of Stopping Long-Running Scrapes
+- The underlying Python `JobSpy` scraping calls use synchronous blocking HTTP/TLS sockets.
+- In Python, blocking network calls inside thread pool workers cannot be forcefully interrupted without risking interpreter corruption.
+- When `POST /api/scrapes/{scrape_id}/stop` is invoked for a running job:
+  - If the job is still queued, it is cancelled immediately and marked `stopped`.
+  - If the job is actively running, the status transitions to `stopping`, and cancellation is recorded. The worker completes or exits after its current search batch and transitions to `stopped` without saving further results.
+  - The API reports this honest state (`stopping`) rather than falsely claiming the blocking network thread halted immediately.
+
+### 7. Running Tests
+
+```bash
+# Run existing 20 scraper integration tests
+python3 -m unittest discover tests
+
+# Run new FastAPI backend test suite (19 unit tests)
+python3 -m pytest backend/tests/test_api.py -v
+```
+

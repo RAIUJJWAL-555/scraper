@@ -1,0 +1,22 @@
+# 1. Start Backend (Automated script - handles port 8000 cleanup & starts server):
+./run_backend.sh
+
+# Or start directly using Python:
+python3 -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+
+# (Note: Avoid plain '--reload' without directory filter because node_modules and
+# outputs/ folders have thousands of files that hang the reloader watcher.
+# If you want auto-reload, use:
+# python3 -m uvicorn backend.app.main:app --reload --reload-dir backend/app --host 127.0.0.1 --port 8000 )
+
+# 2. Start Frontend:
+cd frontend && npm run dev
+
+# 3. Scraper & Backend API tests (49 tests):
+python3 -m pytest -v
+
+# 4. Frontend Unit Tests (Vitest):
+cd frontend && npm test
+
+# 5. Frontend Build:
+cd frontend && npm run build
