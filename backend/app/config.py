@@ -25,7 +25,9 @@ load_dotenv(PROJECT_ROOT / ".env")
 class Settings:
     PROJECT_NAME: str = os.getenv("PROJECT_NAME", "JobSpy Scraper API")
     VERSION: str = os.getenv("VERSION", "1.0.0")
-    API_PREFIX: str = "/api"
+    API_PREFIX: str = os.getenv("API_PREFIX", "/api")
+    API_HOST: str = os.getenv("API_HOST", "127.0.0.1")
+    API_PORT: int = int(os.getenv("API_PORT", "8000"))
 
     # Directory for output CSV files (server-side only)
     _raw_output_dir = os.getenv("SCRAPER_OUTPUT_DIR", "outputs")

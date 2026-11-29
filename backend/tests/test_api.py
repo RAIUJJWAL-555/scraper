@@ -96,6 +96,39 @@ class TestHealthEndpoint:
         assert len(data["supported_countries"]) > 0
 
 
+class TestCustomModuleEndpoints:
+    def test_get_modules_returns_list(self):
+        response = client.get("/api/modules")
+        assert response.status_code == 200
+        modules = response.json()
+        assert isinstance(modules, list)
+        assert "Python Developer" in modules
+        assert "SAP Security with GRC" in modules
+        assert "SAP GRC" in modules
+
+    def test_post_custom_module_success(self):
+        payload = {"name": "DevOps Engineer"}
+        response = client.post("/api/modules", json=payload)
+        assert response.status_code == 201
+        data = response.json()
+        assert data["name"] == "DevOps Engineer"
+        assert "DevOps Engineer" in data["modules"]
+
+        # Now verify it can be submitted to /api/scrapes without 422 error
+        with patch("backend.app.scraper_service.run_scraper", side_effect=_mock_successful_run_scraper):
+            scrape_payload = {
+                "categories": ["DevOps Engineer"],
+                "location": "India",
+            }
+            res = client.post("/api/scrapes", json=scrape_payload)
+            assert res.status_code == 202
+
+    def test_post_custom_module_empty_fails(self):
+        response = client.post("/api/modules", json={"name": " "})
+        assert response.status_code == 422
+
+
+
 class TestScrapeRequestValidation:
     def test_valid_request_returns_immediate_scrape_id(self):
         with patch("backend.app.scraper_service.run_scraper", side_effect=_mock_successful_run_scraper):

@@ -49,6 +49,7 @@ from jobspy_skills_based_module_filter_country_strict_fixed import (
     normalize_location,
     INDIAN_STATE_MAP,
     STATE_ONLY_NAMES,
+    add_custom_module as _add_mod_base,
 )
 
 try:
@@ -69,6 +70,17 @@ DEFAULT_SITES: List[str] = [
     "google", "hellowork", "ziprecruiter",
 ]
 BASE_TEMPLATE_HEADERS: List[str] = list(TEMPLATE_HEADERS)
+
+
+def add_custom_module(name: str) -> str:
+    """Register a custom job role / category for scraping and validation."""
+    clean = _add_mod_base(name)
+    existing_case = {m.casefold(): m for m in SUPPORTED_MODULES}
+    if clean.casefold() in existing_case:
+        return existing_case[clean.casefold()]
+    SUPPORTED_MODULES.append(clean)
+    return clean
+
 
 
 @dataclass

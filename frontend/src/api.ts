@@ -1,5 +1,7 @@
 /**
  * Centralized Typed API Client for JobSpy Scraper Backend
+ * In extension mode, routes all requests through the background service worker
+ * via chrome.runtime.sendMessage to bypass Local Network Access / CORS restrictions.
  */
 
 export type ScrapeStatus =
@@ -113,21 +115,116 @@ export class ApiError extends Error {
   }
 }
 
-const BASE_URL = (import.meta.env.VITE_SCRAPER_API_URL || 'http://localhost:8000').replace(/\/+$/, '');
+export interface ApiCallOptions {
+  method?: string;
+  body?: unknown;
+  headers?: Record<string, string>;
+  timeoutMs?: number;
+}
 
-async function request<T>(path: string, options: RequestInit = {}, timeoutMs = 15000): Promise<T> {
-  const url = `${BASE_URL}${path}`;
+const BASE_URL = (
+  import.meta.env.VITE_API_URL ||
+  import.meta.env.VITE_SCRAPER_API_URL ||
+  'http://localhost:8000'
+).replace(/\/+$/, '');
+
+export function isExtensionEnvironment(): boolean {
+  return (
+    typeof chrome !== 'undefined' &&
+    typeof chrome.runtime !== 'undefined' &&
+    Boolean(chrome.runtime.id)
+  );
+}
+
+/**
+ * Universal API helper that delegates to chrome.runtime.sendMessage in the extension
+ * and falls back to standard fetch in web / testing environments.
+ */
+export async function callApi<T>(endpoint: string, options: ApiCallOptions = {}): Promise<T> {
+  const method = options.method || 'GET';
+  const body = options.body;
+  const headers = options.headers || {};
+  const timeoutMs = options.timeoutMs || 15000;
+
+  // 1. Chrome Extension Environment -> Message Background Service Worker
+  if (isExtensionEnvironment()) {
+    return new Promise<T>((resolve, reject) => {
+      let timedOut = false;
+      const timer = setTimeout(() => {
+        timedOut = true;
+        reject(
+          new ApiError(
+            408,
+            'Request timed out. Please check your backend connection on localhost:8000.',
+            'Timeout'
+          )
+        );
+      }, timeoutMs);
+
+      chrome.runtime.sendMessage(
+        {
+          type: 'API_CALL',
+          endpoint,
+          method,
+          body,
+          headers,
+        },
+        (response) => {
+          clearTimeout(timer);
+          if (timedOut) return;
+
+          if (chrome.runtime.lastError) {
+            return reject(
+              new ApiError(
+                0,
+                chrome.runtime.lastError.message ||
+                  'Backend not running. Start the FastAPI server on localhost:8000.',
+                chrome.runtime.lastError.message
+              )
+            );
+          }
+
+          if (!response || !response.ok) {
+            const status = response?.status || 0;
+            const errorMsg =
+              response?.error ||
+              'Backend not running. Start the FastAPI server on localhost:8000.';
+            return reject(new ApiError(status, errorMsg, errorMsg));
+          }
+
+          resolve(response.data as T);
+        }
+      );
+    });
+  }
+
+  // 2. Web / Testing Fallback -> Direct Fetch
+  const url = `${BASE_URL}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
   const controller = new AbortController();
   const id = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
+    const fetchHeaders: Record<string, string> = {
+      ...headers,
+    };
+
+    let fetchBody: string | undefined = undefined;
+    if (body !== undefined && body !== null) {
+      if (typeof body === 'object') {
+        fetchBody = JSON.stringify(body);
+        if (!fetchHeaders['Content-Type']) {
+          fetchHeaders['Content-Type'] = 'application/json';
+        }
+      } else {
+        fetchBody = String(body);
+      }
+    }
+
     const res = await fetch(url, {
-      ...options,
+      method,
       signal: controller.signal,
-      headers: {
-        'Content-Type': 'application/json',
-        ...(options.headers || {}),
-      },
+      headers: fetchHeaders,
+      body: fetchBody,
     });
 
     clearTimeout(id);
@@ -142,7 +239,7 @@ async function request<T>(path: string, options: RequestInit = {}, timeoutMs = 1
           detail = errJson.detail.map((e: { msg?: string }) => e.msg || JSON.stringify(e)).join(', ');
         }
       } catch {
-        // use fallback detail
+        // fallback
       }
       throw new ApiError(res.status, detail, detail);
     }
@@ -165,32 +262,43 @@ async function request<T>(path: string, options: RequestInit = {}, timeoutMs = 1
 
 export const api = {
   getBaseUrl(): string {
-    return BASE_URL;
+    return isExtensionEnvironment() ? 'http://localhost:8000' : BASE_URL;
   },
 
   async getHealth(): Promise<HealthResponse> {
-    return request<HealthResponse>('/health');
+    return callApi<HealthResponse>('/health');
+  },
+
+  async getModules(): Promise<string[]> {
+    return callApi<string[]>('/api/modules');
+  },
+
+  async addCustomModule(name: string): Promise<{ name: string; modules: string[]; message: string }> {
+    return callApi<{ name: string; modules: string[]; message: string }>('/api/modules', {
+      method: 'POST',
+      body: { name },
+    });
   },
 
   async createScrape(payload: ScrapeCreatePayload): Promise<ScrapeCreateResponse> {
-    return request<ScrapeCreateResponse>('/api/scrapes', {
+    return callApi<ScrapeCreateResponse>('/api/scrapes', {
       method: 'POST',
-      body: JSON.stringify(payload),
+      body: payload,
     });
   },
 
   async getScrape(scrapeId: string): Promise<ScrapeResponse> {
-    return request<ScrapeResponse>(`/api/scrapes/${encodeURIComponent(scrapeId)}`);
+    return callApi<ScrapeResponse>(`/api/scrapes/${encodeURIComponent(scrapeId)}`);
   },
 
   async stopScrape(scrapeId: string): Promise<ScrapeStopResponse> {
-    return request<ScrapeStopResponse>(`/api/scrapes/${encodeURIComponent(scrapeId)}/stop`, {
+    return callApi<ScrapeStopResponse>(`/api/scrapes/${encodeURIComponent(scrapeId)}/stop`, {
       method: 'POST',
     });
   },
 
   async getLogs(scrapeId: string, limit = 200): Promise<ScrapeLogsResponse> {
-    return request<ScrapeLogsResponse>(
+    return callApi<ScrapeLogsResponse>(
       `/api/scrapes/${encodeURIComponent(scrapeId)}/logs?limit=${encodeURIComponent(limit)}`
     );
   },
@@ -207,10 +315,57 @@ export const api = {
 
     const qs = query.toString();
     const endpoint = `/api/scrapes/${encodeURIComponent(scrapeId)}/jobs${qs ? `?${qs}` : ''}`;
-    return request<JobListResponse>(endpoint);
+    return callApi<JobListResponse>(endpoint);
   },
 
   async downloadExport(scrapeId: string, filename = `scrape_${scrapeId}.csv`): Promise<void> {
+    // 1. Extension environment -> ArrayBuffer via Background Message
+    if (isExtensionEnvironment()) {
+      const response = await new Promise<{
+        ok: boolean;
+        status?: number;
+        error?: string;
+        bytes?: number[];
+        contentType?: string;
+      }>((resolve, reject) => {
+        chrome.runtime.sendMessage(
+          {
+            type: 'API_CALL',
+            endpoint: `/api/scrapes/${encodeURIComponent(scrapeId)}/export`,
+            method: 'GET',
+          },
+          (res) => {
+            if (chrome.runtime.lastError) {
+              return reject(
+                new ApiError(
+                  0,
+                  chrome.runtime.lastError.message || 'Failed to download export from background worker.'
+                )
+              );
+            }
+            resolve(res);
+          }
+        );
+      });
+
+      if (!response.ok || !response.bytes) {
+        throw new ApiError(response.status || 0, response.error || 'Failed to download CSV export');
+      }
+
+      const u8 = new Uint8Array(response.bytes);
+      const blob = new Blob([u8], { type: response.contentType || 'text/csv' });
+      const blobUrl = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(blobUrl);
+      return;
+    }
+
+    // 2. Web fallback -> Standard Fetch & Blob
     const url = `${BASE_URL}/api/scrapes/${encodeURIComponent(scrapeId)}/export`;
     const res = await fetch(url);
     if (!res.ok) {

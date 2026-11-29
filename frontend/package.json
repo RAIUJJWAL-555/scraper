@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:ext": "tsc -b && vite build && cp -r ../extension/* dist/",
+    "package:ext": "npm run build:ext && cd dist && zip -r ../../scraper-extension.zip . -x '*.DS_Store' -x '*.map'",
     "test": "vitest run",
     "lint": "oxlint",
     "preview": "vite preview"

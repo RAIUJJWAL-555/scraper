@@ -8,7 +8,7 @@ from __future__ import annotations
 import csv
 import logging
 from pathlib import Path
-from typing import Optional
+from typing import List, Optional
 
 from fastapi import FastAPI, HTTPException, Query, Request, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -19,6 +19,8 @@ from backend.app.job_store import job_store
 from backend.app.schemas import (
     HealthResponse,
     JobListResponse,
+    CustomModuleCreateRequest,
+    CustomModuleResponse,
     ScrapeCreateRequest,
     ScrapeCreateResponse,
     ScrapeLogsResponse,
@@ -35,6 +37,7 @@ from scraper_wrapper import (
     SUPPORTED_COUNTRIES,
     SUPPORTED_MODULES,
     normalize_location,
+    add_custom_module,
 )
 
 logger = logging.getLogger("jobspy_api")
@@ -111,6 +114,46 @@ def get_health():
         supported_countries=SUPPORTED_COUNTRIES,
         active_scrapes=job_store.count_active(),
         queued_scrapes=job_store.count_queued(),
+    )
+
+
+@app.get(
+    "/api/modules",
+    response_model=List[str],
+    tags=["Modules"],
+    summary="List all supported categories/modules",
+)
+def get_modules():
+    """Returns the current list of available categories and custom modules."""
+    return SUPPORTED_MODULES
+
+
+@app.post(
+    "/api/modules",
+    response_model=CustomModuleResponse,
+    status_code=status.HTTP_201_CREATED,
+    tags=["Modules"],
+    summary="Add a custom job role / category for search",
+)
+def create_custom_module(payload: CustomModuleCreateRequest):
+    """Dynamically registers a new job role / module for scraping."""
+    clean_name = payload.name.strip()
+    if not clean_name:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Role name cannot be empty.",
+        )
+    try:
+        registered_name = add_custom_module(clean_name)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(exc),
+        )
+    return CustomModuleResponse(
+        name=registered_name,
+        modules=SUPPORTED_MODULES,
+        message=f"Custom job role '{registered_name}' successfully added and ready for search.",
     )
 
 
@@ -357,4 +400,10 @@ def get_scrape_jobs(
         columns=columns,
         jobs=paginated_jobs,
     )
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("backend.app.main:app", host=settings.API_HOST, port=settings.API_PORT, reload=False)
+
 

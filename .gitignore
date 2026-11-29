@@ -1,10 +1,36 @@
+# Environment variables
+.env
+.env.*
+*.env
+backend/.env
+backend/.env.*
+frontend/.env
+frontend/.env.*
+frontend/.env.local
+frontend/.env.*.local
+
+# Scraper CSV outputs
+backend/outputs/*.csv
+*.csv
+
+# Python Virtual Environments
+.venv/
+venv/
 /venv/
-/.idea
+ENV/
+env/
+
+# Python cache & artifacts
+*.pyc
 **/__pycache__/
 **/.pytest_cache/
 /.ipynb_checkpoints/
-**/output/
+/.idea
 **/.DS_Store
-*.pyc
-.env
 dist
+
+# Frontend build & dependencies
+frontend/node_modules/
+frontend/dist/
+frontend/.vitest-cache/
+scraper-extension.zip

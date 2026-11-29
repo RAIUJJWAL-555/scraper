@@ -14,13 +14,14 @@ LOCATION = "India"
 
 
 MULTI_MODULE_MODE = True
-JOBS_PER_MODULE = 100
+JOBS_PER_MODULE = 100 
 MIXED_MODULES = [
     "SAP FICO", "SAP MM", "SAP PM", "SAP PP", "SAP ABAP",
     "SAP BASIS", "SAP HCM", "SAP SUCCESSFACTORS", "SAP SD", "SAP EWM",
     "Salesforce", "SAP Web Dynpro", "SAP Workflow", "SAP Ariba",
     "Digital Marketing", "SAP QM", "Machine Learning", "Data Science", "SAP SUCCESSFACTORS LMS",
-    "MERN", "Workday LMS",
+    "MERN", "Workday LMS", "Python Developer",
+    "SAP Security with GRC", "SAP GRC",
 ]
 
 
@@ -35,14 +36,14 @@ def safe_filename_part(value: str) -> str:
     return value.strip("._ ") or "jobs"
 
 OUTPUT_FILE = Path(
-    f"{'Jobs_Mixed_21_Categories' if MULTI_MODULE_MODE else safe_filename_part(MODULE)}_{safe_filename_part(LOCATION)}.csv"
+    f"{'Jobs_Mixed_' + str(len(MIXED_MODULES)) + '_Categories' if MULTI_MODULE_MODE else safe_filename_part(MODULE)}_{safe_filename_part(LOCATION)}.csv"
 )
 
 
 SITES = ["indeed", "linkedin", "naukri", "glassdoor", "google", "hellowork", "ziprecruiter"]
 RESULTS_WANTED = 1000
 MAX_SEARCHES_PER_PLATFORM = 5
-HOURS_OLD = 48
+HOURS_OLD = 24
 
 
 
@@ -60,8 +61,29 @@ COUNTRY_IT_CITIES = {
     "uk": ["London", "Manchester", "Cambridge", "Bristol", "Edinburgh"],
     "australia": ["Sydney", "Melbourne", "Brisbane", "Canberra", "Perth"],
     "canada": ["Toronto", "Vancouver", "Montreal", "Ottawa", "Waterloo"],
-    "india": ["Bengaluru", "Hyderabad", "Pune", "Chennai", "Gurugram","Noida","Gujrat"],
+ "india": [
+    "Bengaluru",
+    "Hyderabad",
+    "Pune",
+    "Chennai",
+    "Gurugram",
+    "Noida",
+    "Gujrat",
+    "Warangal",
+    "Karimnagar",
+    "Nizamabad",
+    "Khammam",
+    "Mahabubnagar",
+    "Nalgonda",
+    "Siddipet",
+    "Visakhapatnam",
+    "Vijayawada",
+    "Tirupati",
+    "Amaravati",
+    "Kakinada"
+  ],
     "new zealand": ["Auckland", "Wellington", "Christchurch", "Hamilton"],
+
 }
 
 COUNTRY_ALIASES = {
@@ -211,6 +233,8 @@ SAP_SKILL_KEYWORDS = [
     "Customizing", "Integration Testing", "UAT", "SQL", "Java", "Python", "Project Management",
     "Requirements Gathering", "Business Process Analysis", "Functional Specifications",
     "Workday Learning", "Workday LMS", "Workday Core HCM", "Skills Cloud",
+    "SAP Security", "SAP GRC", "PFCG", "SOD Analysis", "Emergency Access Management",
+    "Access Risk Analysis", "SU01", "SU24", "SU53", "Access Control", "Process Control",
 ]
 
 
@@ -225,6 +249,20 @@ MODULE_ALIASES = {
     "SAP PLANT MAINTENANCE (PM)": "SAP PM",
     "SAP PROJECT MANAGEMENT (PM)": "SAP PROJECT MANAGEMENT",
     "SAP FIORI CLOUD": "SAP FIORI",
+    "PYTHON": "PYTHON DEVELOPER",
+    "PYTHON DEVELOPER": "PYTHON DEVELOPER",
+    "PYTHON ENGINEER": "PYTHON DEVELOPER",
+    "PYTHON BACKEND DEVELOPER": "PYTHON DEVELOPER",
+    "SAP SECURITY": "SAP SECURITY WITH GRC",
+    "SAP SECURITY AND GRC": "SAP SECURITY WITH GRC",
+    "SAP SECURITY & GRC": "SAP SECURITY WITH GRC",
+    "SAP SECURITY/GRC": "SAP SECURITY WITH GRC",
+    "SAP GRC AND SECURITY": "SAP SECURITY WITH GRC",
+    "SAP GRC & SECURITY": "SAP SECURITY WITH GRC",
+    "SAP GRC WITH SECURITY": "SAP SECURITY WITH GRC",
+    "SAP GOVERNANCE RISK AND COMPLIANCE": "SAP GRC",
+    "SAP GOVERNANCE RISK & COMPLIANCE": "SAP GRC",
+    "SAP GRC ACCESS CONTROL": "SAP GRC",
 }
 MODULE_ALIASES = {key.upper(): value.upper() for key, value in MODULE_ALIASES.items()}
 
@@ -478,7 +516,92 @@ MODULE_RULES.update({
         ],
         "other_module": None,
     },
+    "PYTHON DEVELOPER": {
+        "search_terms": [
+            "Python Developer", "Python Backend Developer", "Python Software Engineer",
+            "Junior Python Developer", "Python Developer Fresher", "Django Developer", "FastAPI Developer",
+        ],
+        "include": [
+            r"\bpython\s+(?:developer|engineer|programmer|backend)\b",
+            r"\b(?:backend|software|full\s*stack)\s+developer\b.*?\bpython\b",
+            r"\bpython\b",
+            r"\bdjango\b",
+            r"\bfastapi\b",
+            r"\bflask\b",
+        ],
+        "skills": [
+            "Python", "Python Developer", "Django", "FastAPI", "Flask",
+            "REST API", "SQL", "PostgreSQL", "MySQL", "Git", "GitHub",
+            "Docker", "OOP", "Data Structures", "Algorithms", "Linux",
+        ],
+        "other_module": None,
+    },
+    "SAP SECURITY WITH GRC": {
+        "search_terms": [
+            "SAP Security with GRC",
+            "SAP Security and GRC",
+            "SAP Security GRC Consultant",
+            "SAP GRC Security Consultant",
+            "SAP Security Consultant",
+            "SAP GRC and Security",
+        ],
+        "include": [
+            r"\bSAP\s+Security\s+(?:with|and|&)\s+GRC\b",
+            r"\bSAP\s+GRC\s+(?:with|and|&)\s+Security\b",
+            r"\bSAP\s+Security\b.*?\bGRC\b",
+            r"\bSAP\s+GRC\b.*?\bSecurity\b",
+            r"\bSAP\s+Security\s+(?:Consultant|Engineer|Analyst|Specialist|Lead)\b",
+            r"\bSAP\s+Authorizations?\b",
+            r"\bPFCG\b",
+        ],
+        "skills": [
+            "SAP Security", "SAP GRC", "PFCG", "User Administration", "Role Design",
+            "Authorization", "SOD (Segregation of Duties)", "Security Audit",
+            "Emergency Access Management (EAM)", "Access Risk Analysis (ARA)",
+            "Access Request Management (ARM)", "User Access Review (UAR)",
+            "SU01", "SU24", "SU53", "Access Control", "Process Control",
+        ],
+        "other_module": None,
+    },
+    "SAP GRC": {
+        "search_terms": [
+            "SAP GRC",
+            "SAP GRC Consultant",
+            "SAP GRC Access Control",
+            "SAP Governance Risk and Compliance",
+            "SAP GRC Functional Consultant",
+            "SAP GRC 12.0",
+        ],
+        "include": [
+            r"\bSAP\s*GRC\b",
+            r"\bSAP\s+Governance\s*,?\s*Risk\s*(?:and|&)\s*Compliance\b",
+            r"\bGRC\s+(?:10\.[01]|12\.0)\b",
+            r"\bGRC\s+Access\s+Control\b",
+            r"\bGRC\s+Process\s+Control\b",
+            r"\bAccess\s+Risk\s+Analysis\b",
+            r"\bEmergency\s+Access\s+Management\b",
+        ],
+        "skills": [
+            "SAP GRC", "Access Control (AC)", "Process Control (PC)", "Risk Management (RM)",
+            "Access Risk Analysis (ARA)", "Emergency Access Management (EAM)",
+            "Access Request Management (ARM)", "Business Role Management (BRM)",
+            "SOD Analysis", "Mitigating Controls", "Compliance", "GRC 12.0", "GRC 10.1",
+        ],
+        "other_module": None,
+    },
 })
+
+
+def add_custom_module(name: str) -> str:
+    """Register a custom job role / category dynamically."""
+    clean = re.sub(r"\s+", " ", text(name)).strip()
+    if not clean:
+        raise ValueError("Module/role name cannot be empty.")
+    existing = {m.casefold(): m for m in MIXED_MODULES}
+    if clean.casefold() in existing:
+        return existing[clean.casefold()]
+    MIXED_MODULES.append(clean)
+    return clean
 
 
 def normalize_module_name(module):
@@ -504,12 +627,28 @@ def module_rule(module):
         }
     if normalized in MODULE_RULES:
         return MODULE_RULES[normalized]
-    # SAP modules not explicitly listed above still get focused exact-module
-    # searches rather than generic SAP searches.
+
+    # Dynamic rules for custom user-added job roles (e.g. "DevOps Engineer", "React Developer", etc.)
+    mod_str = text(module).strip()
+    words = [w for w in re.split(r"\s+", mod_str) if w]
+    include_patterns = [r"\b" + re.escape(mod_str) + r"\b"]
+    if len(words) > 1:
+        include_patterns.append(r"\b" + r"\b.*?\b".join(re.escape(w) for w in words) + r"\b")
+        if len(words[0]) > 2:
+            include_patterns.append(r"\b" + re.escape(words[0]) + r"\b")
+
+    search_terms = [mod_str]
+    role_suffixes = ("developer", "engineer", "consultant", "analyst", "specialist", "architect", "lead", "manager")
+    if not any(mod_str.lower().endswith(suffix) for suffix in role_suffixes):
+        search_terms.extend([f"{mod_str} Developer", f"{mod_str} Engineer", f"{mod_str} Specialist"])
+    else:
+        search_terms.extend([f"Senior {mod_str}", f"Junior {mod_str}", f"{mod_str} Specialist"])
+
+    skills = [mod_str] + [w for w in words if len(w) > 2]
     return {
-        "search_terms": [text(module), f"{text(module)} Consultant", f"{text(module)} Specialist"],
-        "include": [re.escape(text(module))],
-        "skills": [text(module)],
+        "search_terms": list(dict.fromkeys(search_terms)),
+        "include": include_patterns,
+        "skills": list(dict.fromkeys(skills)),
         "other_module": None,
     }
 

@@ -1,0 +1,11 @@
+{
+  "name": "jobspy-hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "JobSpy Multi-Platform Scraper & Chrome Extension",
+  "scripts": {
+    "build:ext": "npm --prefix frontend run build:ext",
+    "package:ext": "npm --prefix frontend run package:ext",
+    "test:frontend": "npm --prefix frontend test"
+  }
+}

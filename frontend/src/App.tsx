@@ -10,6 +10,7 @@ import { JobResultsView } from './components/JobResultsView';
 import { Navbar } from './components/Navbar';
 import { ScrapeForm } from './components/ScrapeForm';
 import { History, Trash2 } from 'lucide-react';
+import { storage, StorageProvider } from './utils/storage';
 
 interface RecentScrapeItem {
   scrape_id: string;
@@ -18,14 +19,15 @@ interface RecentScrapeItem {
   created_at: string;
 }
 
-export const App: React.FC = () => {
+export const AppContent: React.FC = () => {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [healthLoading, setHealthLoading] = useState<boolean>(false);
 
-  const [activeTab, setActiveTab] = useState<'new' | 'monitor' | 'results'>('new');
-  const [activeScrapeId, setActiveScrapeId] = useState<string | null>(() => {
-    return localStorage.getItem('jobspy_active_scrape_id');
-  });
+  const initialActiveId = storage.get<string | null>('jobspy_active_scrape_id', null);
+  const [activeScrapeId, setActiveScrapeId] = useState<string | null>(initialActiveId);
+  const [activeTab, setActiveTab] = useState<'new' | 'monitor' | 'results'>(
+    initialActiveId ? 'monitor' : 'new'
+  );
 
   const [currentScrape, setCurrentScrape] = useState<ScrapeResponse | null>(null);
   const [logs, setLogs] = useState<string[]>([]);
@@ -40,12 +42,7 @@ export const App: React.FC = () => {
   const [downloadError, setDownloadError] = useState<string | null>(null);
 
   const [recentScrapes, setRecentScrapes] = useState<RecentScrapeItem[]>(() => {
-    try {
-      const stored = localStorage.getItem('jobspy_recent_scrapes');
-      return stored ? JSON.parse(stored) : [];
-    } catch {
-      return [];
-    }
+    return storage.get<RecentScrapeItem[]>('jobspy_recent_scrapes', []);
   });
 
   const pollingTimerRef = useRef<number | null>(null);
@@ -69,17 +66,17 @@ export const App: React.FC = () => {
     return () => clearInterval(interval);
   }, []);
 
-  // Save active scrape ID and recent scrapes to local storage
+  // Save active scrape ID and recent scrapes to storage adapter
   useEffect(() => {
     if (activeScrapeId) {
-      localStorage.setItem('jobspy_active_scrape_id', activeScrapeId);
+      storage.set('jobspy_active_scrape_id', activeScrapeId);
     } else {
-      localStorage.removeItem('jobspy_active_scrape_id');
+      storage.remove('jobspy_active_scrape_id');
     }
   }, [activeScrapeId]);
 
   useEffect(() => {
-    localStorage.setItem('jobspy_recent_scrapes', JSON.stringify(recentScrapes));
+    storage.set('jobspy_recent_scrapes', recentScrapes);
   }, [recentScrapes]);
 
   // Polling for active scrape status and logs
@@ -202,7 +199,7 @@ export const App: React.FC = () => {
 
   const handleClearHistory = () => {
     setRecentScrapes([]);
-    localStorage.removeItem('jobspy_recent_scrapes');
+    storage.remove('jobspy_recent_scrapes');
   };
 
   return (
@@ -332,6 +329,14 @@ export const App: React.FC = () => {
         JobSpy Scraper Hub • FastAPI Background Worker Engine • Multi-platform search across LinkedIn, Indeed, Naukri, Glassdoor, Google, HelloWork, ZipRecruiter
       </footer>
     </div>
+  );
+};
+
+export const App: React.FC = () => {
+  return (
+    <StorageProvider>
+      <AppContent />
+    </StorageProvider>
   );
 };
 

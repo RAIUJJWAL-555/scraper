@@ -230,6 +230,19 @@ class JobListResponse(BaseModel):
     columns: List[str] = Field(default_factory=list)
     jobs: List[Dict[str, Any]] = Field(default_factory=list)
 
+
+class CustomModuleCreateRequest(BaseModel):
+    name: str = Field(..., min_length=2, max_length=60, description="Name of custom role or category to add")
+
+
+class CustomModuleResponse(BaseModel):
+    name: str
+    modules: List[str]
+    message: str
+
+
 # Resolve forward references for Pydantic v2
 JobListResponse.model_rebuild()
+CustomModuleCreateRequest.model_rebuild()
+CustomModuleResponse.model_rebuild()
 

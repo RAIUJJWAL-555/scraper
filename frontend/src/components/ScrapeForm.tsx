@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   AlertCircle,
   Check,
@@ -6,11 +6,14 @@ import {
   Globe,
   Layers,
   Play,
+  Plus,
   Search,
   Sliders,
   Square,
+  X,
 } from 'lucide-react';
-import type { HealthResponse, ScrapeCreatePayload } from '../api';
+import { api, type HealthResponse, type ScrapeCreatePayload } from '../api';
+import { storage } from '../utils/storage';
 
 const DEFAULT_MODULES = [
   'SAP FICO',
@@ -34,6 +37,10 @@ const DEFAULT_MODULES = [
   'SAP SUCCESSFACTORS LMS',
   'MERN',
   'Workday LMS',
+  'Python Developer',
+  'SAP Security with GRC',
+  'SAP GRC',
+  'SAP BTP',
 ];
 
 const DEFAULT_COUNTRIES = [
@@ -77,6 +84,14 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
   const supportedModules = health?.supported_modules?.length ? health.supported_modules : DEFAULT_MODULES;
   const supportedCountries = health?.supported_countries?.length ? health.supported_countries : DEFAULT_COUNTRIES;
 
+  const [customRoles, setCustomRoles] = useState<string[]>(() => {
+    return storage.get<string[]>('jobspy_custom_roles', []);
+  });
+  const [newRoleInput, setNewRoleInput] = useState<string>('');
+  const [isAddingRole, setIsAddingRole] = useState<boolean>(false);
+  const [roleError, setRoleError] = useState<string | null>(null);
+  const [roleSuccess, setRoleSuccess] = useState<string | null>(null);
+
   const [selectedCategories, setSelectedCategories] = useState<string[]>(['SAP FICO', 'SAP MM']);
   const [location, setLocation] = useState<string>('india');
   const [jobsPerCategory, setJobsPerCategory] = useState<number>(20);
@@ -95,6 +110,19 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
   const [sapTitleOnly, setSapTitleOnly] = useState<boolean>(false);
   const [categorySearch, setCategorySearch] = useState<string>('');
 
+  // Background sync any saved custom roles with backend on mount
+  useEffect(() => {
+    if (customRoles.length > 0) {
+      customRoles.forEach((role) => {
+        api.addCustomModule(role).catch(() => {});
+      });
+    }
+  }, []);
+
+  const allAvailableModules = Array.from(
+    new Set([...supportedModules, ...customRoles])
+  );
+
   const toggleCategory = (cat: string) => {
     setSelectedCategories((prev) =>
       prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
@@ -102,15 +130,66 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
   };
 
   const selectAllCategories = () => {
-    setSelectedCategories([...supportedModules]);
+    setSelectedCategories([...allAvailableModules]);
   };
 
   const selectSapModules = () => {
-    setSelectedCategories(supportedModules.filter((m) => m.toLowerCase().includes('sap')));
+    setSelectedCategories(allAvailableModules.filter((m) => m.toLowerCase().includes('sap')));
   };
 
   const clearCategories = () => {
     setSelectedCategories([]);
+  };
+
+  const handleAddCustomRole = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const trimmed = newRoleInput.trim();
+    if (!trimmed) {
+      setRoleError('Please enter a role name (e.g. Python Developer).');
+      return;
+    }
+    if (trimmed.length < 2) {
+      setRoleError('Role name must be at least 2 characters long.');
+      return;
+    }
+
+    setRoleError(null);
+    setIsAddingRole(true);
+    try {
+      // Register with backend so API validation immediately accepts it
+      const res = await api.addCustomModule(trimmed);
+      const canonicalName = res.name || trimmed;
+
+      setCustomRoles((prev) => {
+        const next = prev.includes(canonicalName) ? prev : [...prev, canonicalName];
+        storage.set('jobspy_custom_roles', next);
+        return next;
+      });
+
+      // Automatically select the new role
+      setSelectedCategories((prev) =>
+        prev.includes(canonicalName) ? prev : [...prev, canonicalName]
+      );
+
+      setNewRoleInput('');
+      setRoleSuccess(`Added "${canonicalName}"!`);
+      setTimeout(() => setRoleSuccess(null), 3500);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Could not register role with backend';
+      setRoleError(msg);
+    } finally {
+      setIsAddingRole(false);
+    }
+  };
+
+  const handleRemoveCustomRole = (e: React.MouseEvent, cat: string) => {
+    e.stopPropagation();
+    setCustomRoles((prev) => {
+      const next = prev.filter((r) => r !== cat);
+      storage.set('jobspy_custom_roles', next);
+      return next;
+    });
+    setSelectedCategories((prev) => prev.filter((c) => c !== cat));
   };
 
   const toggleSite = (siteId: string) => {
@@ -147,8 +226,8 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
     await onSubmit(payload);
   };
 
-  const filteredCategories = supportedModules.filter((m) =>
-    m.toLowerCase().includes(categorySearch.toLowerCase())
+  const filteredCategories = allAvailableModules.filter((m) =>
+    m.toLowerCase().includes(categorySearch.toLowerCase().trim())
   );
 
   return (
@@ -225,7 +304,7 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                   fontWeight: 500,
                 }}
               >
-                Select All ({supportedModules.length})
+                Select All ({allAvailableModules.length})
               </button>
               <button
                 type="button"
@@ -243,6 +322,94 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
               >
                 Clear
               </button>
+            </div>
+
+            {/* Manual Role Add Box */}
+            <div
+              style={{
+                marginBottom: 14,
+                padding: '12px 14px',
+                borderRadius: 10,
+                border: '1px solid rgba(99, 102, 241, 0.3)',
+                background: 'rgba(99, 102, 241, 0.07)',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <Plus size={14} color="#a5b4fc" />
+                  <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#e0e7ff' }}>
+                    Add Custom Job Role
+                  </span>
+                </div>
+                <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
+                  e.g. Python Developer, DevOps, Cloud Engineer
+                </span>
+              </div>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <input
+                  type="text"
+                  placeholder="Enter custom job role (e.g. Python Developer)..."
+                  value={newRoleInput}
+                  onChange={(e) => {
+                    setNewRoleInput(e.target.value);
+                    if (roleError) setRoleError(null);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddCustomRole();
+                    }
+                  }}
+                  style={{
+                    flex: 1,
+                    padding: '8px 12px',
+                    borderRadius: 8,
+                    border: roleError ? '1px solid #f87171' : '1px solid var(--border-subtle)',
+                    background: 'var(--bg-input)',
+                    color: '#f8fafc',
+                    fontSize: '0.85rem',
+                    outline: 'none',
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={handleAddCustomRole}
+                  disabled={isAddingRole || !newRoleInput.trim()}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    padding: '8px 14px',
+                    borderRadius: 8,
+                    border: '1px solid rgba(99, 102, 241, 0.6)',
+                    background: newRoleInput.trim()
+                      ? 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)'
+                      : 'rgba(99, 102, 241, 0.2)',
+                    color: '#fff',
+                    fontSize: '0.8rem',
+                    fontWeight: 600,
+                    cursor: newRoleInput.trim() ? 'pointer' : 'not-allowed',
+                    whiteSpace: 'nowrap',
+                    opacity: isAddingRole ? 0.7 : 1,
+                    transition: 'all 0.15s ease',
+                  }}
+                >
+                  <Plus size={14} />
+                  {isAddingRole ? 'Adding...' : 'Add Role'}
+                </button>
+              </div>
+              {roleError && (
+                <div style={{ marginTop: 6, fontSize: '0.75rem', color: '#f87171', display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <AlertCircle size={12} />
+                  <span>{roleError}</span>
+                </div>
+              )}
+              {roleSuccess && (
+                <div style={{ marginTop: 6, fontSize: '0.75rem', color: '#34d399', display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <Check size={12} />
+                  <span>{roleSuccess}</span>
+                </div>
+              )}
             </div>
 
             {/* Search Input for categories */}
@@ -279,6 +446,7 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
             >
               {filteredCategories.map((cat) => {
                 const isSelected = selectedCategories.includes(cat);
+                const isCustom = customRoles.includes(cat);
                 return (
                   <button
                     key={cat}
@@ -292,9 +460,11 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                       borderRadius: 8,
                       border: isSelected
                         ? '1px solid rgba(99, 102, 241, 0.6)'
+                        : isCustom
+                        ? '1px dashed rgba(99, 102, 241, 0.4)'
                         : '1px solid var(--border-subtle)',
                       background: isSelected ? 'rgba(99, 102, 241, 0.2)' : 'rgba(15, 23, 42, 0.6)',
-                      color: isSelected ? '#e0e7ff' : '#94a3b8',
+                      color: isSelected ? '#e0e7ff' : isCustom ? '#c7d2fe' : '#94a3b8',
                       fontSize: '0.8rem',
                       fontWeight: isSelected ? 600 : 500,
                       cursor: 'pointer',
@@ -303,6 +473,22 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                   >
                     {isSelected ? <Check size={13} color="#818cf8" /> : null}
                     {cat}
+                    {isCustom && (
+                      <span
+                        onClick={(e) => handleRemoveCustomRole(e, cat)}
+                        title="Remove custom role"
+                        style={{
+                          marginLeft: 2,
+                          display: 'flex',
+                          alignItems: 'center',
+                          color: '#f87171',
+                          borderRadius: '50%',
+                          padding: 2,
+                        }}
+                      >
+                        <X size={12} />
+                      </span>
+                    )}
                   </button>
                 );
               })}

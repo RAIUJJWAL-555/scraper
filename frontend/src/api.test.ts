@@ -7,7 +7,12 @@ describe('Frontend API Client', () => {
   });
 
   it('correctly reports base URL', () => {
-    expect(api.getBaseUrl()).toBe('http://localhost:8000');
+    const expectedBase = (
+      import.meta.env.VITE_API_URL ||
+      import.meta.env.VITE_SCRAPER_API_URL ||
+      'http://localhost:8000'
+    ).replace(/\/+$/, '');
+    expect(api.getBaseUrl()).toBe(expectedBase);
   });
 
   it('fetches health check successfully', async () => {
@@ -156,6 +161,23 @@ describe('Frontend API Client', () => {
     const res = await api.getJobs('test-scrape-123', { page: 1, search: 'Consultant' });
     expect(res.jobs.length).toBe(1);
     expect(res.jobs[0].job_title).toBe('SAP FICO Consultant');
+  });
+
+  it('adds a custom job role successfully', async () => {
+    const mockModuleResponse = {
+      name: 'Python Developer',
+      modules: ['SAP FICO', 'Python Developer'],
+      message: "Custom job role 'Python Developer' successfully added and ready for search.",
+    };
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: async () => mockModuleResponse,
+    } as Response);
+
+    const res = await api.addCustomModule('Python Developer');
+    expect(res.name).toBe('Python Developer');
+    expect(res.modules).toContain('Python Developer');
   });
 
   it('handles network failure gracefully', async () => {

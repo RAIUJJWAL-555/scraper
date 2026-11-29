@@ -1,22 +1,39 @@
-# 1. Start Backend (Automated script - handles port 8000 cleanup & starts server):
+# ==============================================================================
+# JobSpy Application Guide / Quick Commands
+# ==============================================================================
+
+# 1. Start Backend Server (RECOMMENDED - Auto-detects python & cleans port 8000):
 ./run_backend.sh
 
-# Or start directly using Python:
-python3 -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+# Or start directly using the project's virtual environment or Python 3.13:
+# (Note: On macOS, Homebrew's default 'python3' points to Python 3.15 which does
+# not have packages. Always use '.venv/bin/python' or 'python3.13')
+.venv/bin/python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+# OR:
+python3.13 -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 
-# (Note: Avoid plain '--reload' without directory filter because node_modules and
-# outputs/ folders have thousands of files that hang the reloader watcher.
-# If you want auto-reload, use:
-# python3 -m uvicorn backend.app.main:app --reload --reload-dir backend/app --host 127.0.0.1 --port 8000 )
+# (If you need auto-reload during development, scope it to backend/app):
+.venv/bin/python -m uvicorn backend.app.main:app --reload --reload-dir backend/app --host 127.0.0.1 --port 8000
 
-# 2. Start Frontend:
+# ------------------------------------------------------------------------------
+# 2. Start Frontend (Vite + React UI):
 cd frontend && npm run dev
 
-# 3. Scraper & Backend API tests (49 tests):
-python3 -m pytest -v
+# ------------------------------------------------------------------------------
+# 3. Scraper & Backend API Tests (52 tests):
+.venv/bin/python -m pytest -v
+# OR:
+python3.13 -m pytest -v
 
-# 4. Frontend Unit Tests (Vitest):
+# ------------------------------------------------------------------------------
+# 4. Frontend Unit Tests (20 tests):
 cd frontend && npm test
 
-# 5. Frontend Build:
+# ------------------------------------------------------------------------------
+# 5. Build Frontend Web App:
 cd frontend && npm run build
+
+# ------------------------------------------------------------------------------
+# 6. Build & Package Chrome Extension (Manifest V3):
+./build_extension.sh
+# (Creates scraper-extension.zip ready for Developer Mode / Load Unpacked)
