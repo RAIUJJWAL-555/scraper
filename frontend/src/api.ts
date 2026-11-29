@@ -273,8 +273,20 @@ export const api = {
     return callApi<string[]>('/api/modules');
   },
 
-  async addCustomModule(name: string): Promise<{ name: string; modules: string[]; message: string }> {
+  async addCustomModule(
+    name: string,
+    keywords?: string[]
+  ): Promise<{ name: string; modules: string[]; message: string }> {
     return callApi<{ name: string; modules: string[]; message: string }>('/api/modules', {
+      method: 'POST',
+      body: { name, keywords: keywords && keywords.length > 0 ? keywords : undefined },
+    });
+  },
+
+  async addCustomLocation(
+    name: string
+  ): Promise<{ name: string; countries: string[]; message: string }> {
+    return callApi<{ name: string; countries: string[]; message: string }>('/api/locations', {
       method: 'POST',
       body: { name },
     });

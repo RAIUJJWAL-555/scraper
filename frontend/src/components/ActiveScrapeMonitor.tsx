@@ -332,7 +332,7 @@ export const ActiveScrapeMonitor: React.FC<ActiveScrapeMonitorProps> = ({
                     gap: 6,
                     padding: '5px 12px',
                     borderRadius: 8,
-                    background: '#ffffff',
+                    background: 'rgba(255, 255, 255, 0.65)',
                     border: '1px solid var(--border-subtle)',
                     fontSize: '0.8rem',
                     boxShadow: 'var(--shadow-sm)',
@@ -411,7 +411,7 @@ export const ActiveScrapeMonitor: React.FC<ActiveScrapeMonitorProps> = ({
               onClick={onRefreshLogs}
               title="Refresh logs"
               style={{
-                background: '#ffffff',
+                background: 'rgba(255, 255, 255, 0.75)',
                 border: '1px solid var(--border-subtle)',
                 borderRadius: 8,
                 padding: '4px 10px',

@@ -19,6 +19,8 @@ from backend.app.job_store import job_store
 from backend.app.schemas import (
     HealthResponse,
     JobListResponse,
+    CustomLocationCreateRequest,
+    CustomLocationResponse,
     CustomModuleCreateRequest,
     CustomModuleResponse,
     ScrapeCreateRequest,
@@ -38,6 +40,7 @@ from scraper_wrapper import (
     SUPPORTED_MODULES,
     normalize_location,
     add_custom_module,
+    add_custom_location,
 )
 
 logger = logging.getLogger("jobspy_api")
@@ -144,7 +147,7 @@ def create_custom_module(payload: CustomModuleCreateRequest):
             detail="Role name cannot be empty.",
         )
     try:
-        registered_name = add_custom_module(clean_name)
+        registered_name = add_custom_module(clean_name, payload.keywords)
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -154,6 +157,35 @@ def create_custom_module(payload: CustomModuleCreateRequest):
         name=registered_name,
         modules=SUPPORTED_MODULES,
         message=f"Custom job role '{registered_name}' successfully added and ready for search.",
+    )
+
+
+@app.post(
+    "/api/locations",
+    response_model=CustomLocationResponse,
+    status_code=status.HTTP_201_CREATED,
+    tags=["Locations"],
+    summary="Add a custom location / country for search",
+)
+def create_custom_location(payload: CustomLocationCreateRequest):
+    """Dynamically registers a new location / country for scraping."""
+    clean_name = payload.name.strip()
+    if not clean_name:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Location name cannot be empty.",
+        )
+    try:
+        registered_name = add_custom_location(clean_name)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(exc),
+        )
+    return CustomLocationResponse(
+        name=registered_name,
+        countries=SUPPORTED_COUNTRIES,
+        message=f"Custom location '{registered_name}' successfully added and ready for search.",
     )
 
 

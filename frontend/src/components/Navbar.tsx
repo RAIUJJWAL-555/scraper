@@ -39,18 +39,29 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
         <div
           style={{
-            width: 44,
+            width: 48,
             height: 44,
-            borderRadius: 14,
-            background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            boxShadow: '0 6px 16px -2px rgba(15, 23, 42, 0.25)',
-            border: '1px solid rgba(255, 255, 255, 0.1)',
+            background: 'transparent',
+            backdropFilter: 'none',
+            WebkitBackdropFilter: 'none',
+            filter: 'none',
           }}
         >
-          <Sparkles size={22} color="#fbbf24" />
+          <img
+            src="./center.png"
+            alt="Batman Logo"
+            style={{
+              width: 44,
+              height: 'auto',
+              maxHeight: 32,
+              objectFit: 'contain',
+              display: 'block',
+              filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.15))',
+            }}
+          />
         </div>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

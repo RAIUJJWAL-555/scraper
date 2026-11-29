@@ -49,6 +49,7 @@ from jobspy_skills_based_module_filter_country_strict_fixed import (
     normalize_location,
     INDIAN_STATE_MAP,
     STATE_ONLY_NAMES,
+    MODULE_RULES,
     add_custom_module as _add_mod_base,
 )
 
@@ -72,14 +73,44 @@ DEFAULT_SITES: List[str] = [
 BASE_TEMPLATE_HEADERS: List[str] = list(TEMPLATE_HEADERS)
 
 
-def add_custom_module(name: str) -> str:
+def add_custom_module(name: str, keywords: Optional[List[str]] = None) -> str:
     """Register a custom job role / category for scraping and validation."""
+    import re
     clean = _add_mod_base(name)
     existing_case = {m.casefold(): m for m in SUPPORTED_MODULES}
-    if clean.casefold() in existing_case:
-        return existing_case[clean.casefold()]
-    SUPPORTED_MODULES.append(clean)
-    return clean
+    canonical = existing_case.get(clean.casefold(), clean)
+    if clean.casefold() not in existing_case:
+        SUPPORTED_MODULES.append(clean)
+
+    if keywords:
+        clean_kw = [k.strip() for k in keywords if k and k.strip()]
+        if clean_kw:
+            words = [w for w in re.split(r"\s+", canonical) if w]
+            include_patterns = [r"\b" + re.escape(canonical) + r"\b"] + [r"\b" + re.escape(k) + r"\b" for k in clean_kw]
+            search_terms = [canonical] + [f"{canonical} {k}" for k in clean_kw[:3]] + clean_kw[:3]
+            norm_name = normalize_module_name(canonical)
+            MODULE_RULES[norm_name] = {
+                "search_terms": list(dict.fromkeys(search_terms)),
+                "include": include_patterns,
+                "skills": list(dict.fromkeys([canonical] + clean_kw + words)),
+                "other_module": None,
+            }
+    return canonical
+
+
+def add_custom_location(name: str) -> str:
+    """Register a custom country or city location for scraping and validation."""
+    clean = name.strip()
+    if not clean:
+        raise ValueError("Location name cannot be empty.")
+    clean_lower = clean.lower()
+    existing_case = {c.casefold(): c for c in SUPPORTED_COUNTRIES}
+    if clean_lower in existing_case:
+        return existing_case[clean_lower]
+    SUPPORTED_COUNTRIES.append(clean_lower)
+    if clean_lower not in COUNTRY_IT_CITIES:
+        COUNTRY_IT_CITIES[clean_lower] = [clean.title()]
+    return clean_lower
 
 
 

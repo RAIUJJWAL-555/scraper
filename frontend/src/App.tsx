@@ -204,11 +204,18 @@ export const AppContent: React.FC = () => {
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', position: 'relative' }}>
-      {/* Decorative Side Silhouette Image (like the reference design) */}
+      {/* Decorative Wolf on the Side */}
       <img
         src="./side.webp"
-        alt="Artistic Silhouette"
+        alt="Artistic Wolf Silhouette"
         className="ambient-side-image"
+      />
+
+      {/* Center Bat Logo covering 60vw behind the boxes */}
+      <img
+        src="./center.png"
+        alt="Center Bat Logo"
+        className="ambient-center-bat"
       />
 
       <Navbar
@@ -222,25 +229,18 @@ export const AppContent: React.FC = () => {
 
       {/* Main Content Area */}
       <main style={{ flex: 1, maxWidth: 1280, width: '100%', margin: '0 auto', padding: '0 20px 48px', position: 'relative', zIndex: 1 }}>
-        {/* Centerpiece Bat Emblem & Hero Header */}
+        {/* Centerpiece Hero Header */}
         <div
           style={{
             textAlign: 'center',
             margin: '8px auto 28px',
-            maxWidth: 620,
+            maxWidth: 680,
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
             position: 'relative',
           }}
         >
-          {/* Bat Logo placed into center */}
-          <img
-            src="./center.png"
-            alt="Center Emblem"
-            className="ambient-center-bat"
-          />
-
           <div
             style={{
               display: 'inline-flex',
@@ -248,8 +248,8 @@ export const AppContent: React.FC = () => {
               gap: 8,
               padding: '4px 14px',
               borderRadius: 9999,
-              background: 'rgba(251, 191, 36, 0.15)',
-              border: '1px solid rgba(245, 158, 11, 0.3)',
+              background: 'rgba(251, 191, 36, 0.2)',
+              border: '1px solid rgba(245, 158, 11, 0.35)',
               color: '#b45309',
               fontSize: '0.75rem',
               fontWeight: 700,
@@ -264,11 +264,11 @@ export const AppContent: React.FC = () => {
 
           <h2
             style={{
-              fontSize: '1.75rem',
+              fontSize: '1.85rem',
               fontWeight: 800,
               color: 'var(--text-primary)',
               letterSpacing: '-0.03em',
-              marginBottom: 6,
+              marginBottom: 8,
               lineHeight: 1.25,
             }}
           >
@@ -277,7 +277,7 @@ export const AppContent: React.FC = () => {
 
           <p
             style={{
-              fontSize: '0.88rem',
+              fontSize: '0.9rem',
               color: 'var(--text-secondary)',
               lineHeight: 1.5,
               fontWeight: 500,
@@ -393,29 +393,34 @@ export const AppContent: React.FC = () => {
         )}
       </main>
 
-      {/* Luxury Footer with Foot Emblem */}
+      {/* Luxury Footer with Foot Emblem at 0px distance */}
       <footer
         style={{
           borderTop: '1px solid var(--border-subtle)',
-          padding: '28px 20px',
+          padding: '24px 20px 0px',
           textAlign: 'center',
-          background: 'rgba(255, 255, 255, 0.7)',
+          background: 'rgba(255, 255, 255, 0.75)',
           backdropFilter: 'blur(12px)',
           position: 'relative',
           zIndex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          overflow: 'hidden',
         }}
       >
+        <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: 4 }}>
+          JobSpy Scraper Hub • FastAPI Background Worker Engine
+        </div>
+        <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+          Concurrent search across LinkedIn, Indeed, Naukri, Glassdoor, Google Jobs, HelloWork & ZipRecruiter
+        </div>
         <img
           src="./foot.webp"
           alt="Brand Footer Emblem"
           className="footer-emblem"
+          style={{ marginBottom: 0 }}
         />
-        <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 4 }}>
-          JobSpy Scraper Hub • FastAPI Background Worker Engine
-        </div>
-        <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-          Concurrent search across LinkedIn, Indeed, Naukri, Glassdoor, Google Jobs, HelloWork & ZipRecruiter
-        </div>
       </footer>
     </div>
   );

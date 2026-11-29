@@ -233,6 +233,7 @@ class JobListResponse(BaseModel):
 
 class CustomModuleCreateRequest(BaseModel):
     name: str = Field(..., min_length=2, max_length=60, description="Name of custom role or category to add")
+    keywords: Optional[List[str]] = Field(default=None, description="Optional custom keywords for this role")
 
 
 class CustomModuleResponse(BaseModel):
@@ -241,8 +242,20 @@ class CustomModuleResponse(BaseModel):
     message: str
 
 
+class CustomLocationCreateRequest(BaseModel):
+    name: str = Field(..., min_length=2, max_length=60, description="Name of custom country or location to add")
+
+
+class CustomLocationResponse(BaseModel):
+    name: str
+    countries: List[str]
+    message: str
+
+
 # Resolve forward references for Pydantic v2
 JobListResponse.model_rebuild()
 CustomModuleCreateRequest.model_rebuild()
 CustomModuleResponse.model_rebuild()
+CustomLocationCreateRequest.model_rebuild()
+CustomLocationResponse.model_rebuild()
 

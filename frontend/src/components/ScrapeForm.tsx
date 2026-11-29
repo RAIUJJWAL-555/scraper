@@ -87,10 +87,23 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
   const [customRoles, setCustomRoles] = useState<string[]>(() => {
     return storage.get<string[]>('jobspy_custom_roles', []);
   });
+  const [roleKeywordsMap, setRoleKeywordsMap] = useState<Record<string, string[]>>(() => {
+    return storage.get<Record<string, string[]>>('jobspy_role_keywords', {});
+  });
   const [newRoleInput, setNewRoleInput] = useState<string>('');
+  const [newRoleKeywords, setNewRoleKeywords] = useState<string>('');
   const [isAddingRole, setIsAddingRole] = useState<boolean>(false);
   const [roleError, setRoleError] = useState<string | null>(null);
   const [roleSuccess, setRoleSuccess] = useState<string | null>(null);
+
+  // Custom Locations state
+  const [customLocations, setCustomLocations] = useState<string[]>(() => {
+    return storage.get<string[]>('jobspy_custom_locations', []);
+  });
+  const [newLocationInput, setNewLocationInput] = useState<string>('');
+  const [isAddingLocation, setIsAddingLocation] = useState<boolean>(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
+  const [locationSuccess, setLocationSuccess] = useState<string | null>(null);
 
   const [selectedCategories, setSelectedCategories] = useState<string[]>(['SAP FICO', 'SAP MM']);
   const [location, setLocation] = useState<string>('india');
@@ -110,17 +123,27 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
   const [sapTitleOnly, setSapTitleOnly] = useState<boolean>(false);
   const [categorySearch, setCategorySearch] = useState<string>('');
 
-  // Background sync any saved custom roles with backend on mount
+  // Background sync any saved custom roles and locations with backend on mount
   useEffect(() => {
     if (customRoles.length > 0) {
       customRoles.forEach((role) => {
-        api.addCustomModule(role).catch(() => {});
+        const kws = roleKeywordsMap[role] || [];
+        api.addCustomModule(role, kws).catch(() => {});
+      });
+    }
+    if (customLocations.length > 0) {
+      customLocations.forEach((loc) => {
+        api.addCustomLocation(loc).catch(() => {});
       });
     }
   }, []);
 
   const allAvailableModules = Array.from(
     new Set([...supportedModules, ...customRoles])
+  );
+
+  const allAvailableCountries = Array.from(
+    new Set([...supportedCountries, ...customLocations.map((l) => l.toLowerCase())])
   );
 
   const toggleCategory = (cat: string) => {
@@ -153,11 +176,16 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
       return;
     }
 
+    const kwList = newRoleKeywords
+      .split(',')
+      .map((k) => k.trim())
+      .filter((k) => k.length > 0);
+
     setRoleError(null);
     setIsAddingRole(true);
     try {
-      // Register with backend so API validation immediately accepts it
-      const res = await api.addCustomModule(trimmed);
+      // Register with backend including keywords
+      const res = await api.addCustomModule(trimmed, kwList);
       const canonicalName = res.name || trimmed;
 
       setCustomRoles((prev) => {
@@ -166,13 +194,23 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
         return next;
       });
 
+      if (kwList.length > 0) {
+        setRoleKeywordsMap((prev) => {
+          const next = { ...prev, [canonicalName]: kwList };
+          storage.set('jobspy_role_keywords', next);
+          return next;
+        });
+      }
+
       // Automatically select the new role
       setSelectedCategories((prev) =>
         prev.includes(canonicalName) ? prev : [...prev, canonicalName]
       );
 
       setNewRoleInput('');
-      setRoleSuccess(`Added "${canonicalName}"!`);
+      setNewRoleKeywords('');
+      const kwMsg = kwList.length > 0 ? ` with ${kwList.length} keywords` : '';
+      setRoleSuccess(`Added "${canonicalName}"${kwMsg}!`);
       setTimeout(() => setRoleSuccess(null), 3500);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Could not register role with backend';
@@ -189,7 +227,64 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
       storage.set('jobspy_custom_roles', next);
       return next;
     });
+    setRoleKeywordsMap((prev) => {
+      const next = { ...prev };
+      delete next[cat];
+      storage.set('jobspy_role_keywords', next);
+      return next;
+    });
     setSelectedCategories((prev) => prev.filter((c) => c !== cat));
+  };
+
+  const handleAddCustomLocation = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const trimmed = newLocationInput.trim();
+    if (!trimmed) {
+      setLocationError('Please enter a location name (e.g. Germany, Bangalore, Dubai).');
+      return;
+    }
+    if (trimmed.length < 2) {
+      setLocationError('Location must be at least 2 characters long.');
+      return;
+    }
+
+    setLocationError(null);
+    setIsAddingLocation(true);
+    try {
+      const res = await api.addCustomLocation(trimmed);
+      const canonicalName = (res.name || trimmed).toLowerCase();
+
+      setCustomLocations((prev) => {
+        const next = prev.includes(canonicalName) ? prev : [...prev, canonicalName];
+        storage.set('jobspy_custom_locations', next);
+        return next;
+      });
+
+      // Automatically select the new location
+      setLocation(canonicalName);
+
+      setNewLocationInput('');
+      setLocationSuccess(`Added "${canonicalName.toUpperCase()}"!`);
+      setTimeout(() => setLocationSuccess(null), 3500);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Could not register location with backend';
+      setLocationError(msg);
+    } finally {
+      setIsAddingLocation(false);
+    }
+  };
+
+  const handleRemoveCustomLocation = (e: React.MouseEvent, loc: string) => {
+    e.stopPropagation();
+    const locLower = loc.toLowerCase();
+    setCustomLocations((prev) => {
+      const next = prev.filter((l) => l.toLowerCase() !== locLower);
+      storage.set('jobspy_custom_locations', next);
+      return next;
+    });
+    if (location.toLowerCase() === locLower) {
+      setLocation('india');
+    }
   };
 
   const toggleSite = (siteId: string) => {
@@ -299,7 +394,7 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                   padding: '5px 12px',
                   borderRadius: 8,
                   border: '1px solid var(--border-subtle)',
-                  background: '#ffffff',
+                  background: 'rgba(255, 255, 255, 0.65)',
                   color: 'var(--text-secondary)',
                   cursor: 'pointer',
                   fontWeight: 600,
@@ -316,7 +411,7 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                   padding: '5px 12px',
                   borderRadius: 8,
                   border: '1px solid var(--border-subtle)',
-                  background: '#ffffff',
+                  background: 'rgba(255, 255, 255, 0.65)',
                   color: 'var(--text-secondary)',
                   cursor: 'pointer',
                   fontWeight: 600,
@@ -334,7 +429,7 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                 padding: '14px 16px',
                 borderRadius: 14,
                 border: '1px solid rgba(245, 158, 11, 0.3)',
-                background: 'rgba(251, 191, 36, 0.08)',
+                background: 'rgba(251, 191, 36, 0.12)',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
@@ -348,15 +443,69 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                   e.g. Python Developer, DevOps, Cloud Engineer
                 </span>
               </div>
-              <div style={{ display: 'flex', gap: 8 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <input
+                    type="text"
+                    placeholder="Enter custom job role (e.g. Python Developer)..."
+                    value={newRoleInput}
+                    onChange={(e) => {
+                      setNewRoleInput(e.target.value);
+                      if (roleError) setRoleError(null);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddCustomRole();
+                      }
+                    }}
+                    style={{
+                      flex: 1,
+                      padding: '9px 14px',
+                      borderRadius: 10,
+                      border: roleError ? '1px solid #ef4444' : '1px solid #cbd5e1',
+                      background: 'rgba(255, 255, 255, 0.75)',
+                      color: 'var(--text-primary)',
+                      fontSize: '0.85rem',
+                      outline: 'none',
+                      boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.05)',
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddCustomRole}
+                    disabled={isAddingRole || !newRoleInput.trim()}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      padding: '8px 16px',
+                      borderRadius: 10,
+                      border: 'none',
+                      background: newRoleInput.trim()
+                        ? 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)'
+                        : 'rgba(245, 158, 11, 0.3)',
+                      color: '#0f172a',
+                      fontSize: '0.82rem',
+                      fontWeight: 700,
+                      cursor: newRoleInput.trim() ? 'pointer' : 'not-allowed',
+                      whiteSpace: 'nowrap',
+                      opacity: isAddingRole ? 0.7 : 1,
+                      boxShadow: newRoleInput.trim() ? 'var(--shadow-pill)' : 'none',
+                      transition: 'all 0.15s ease',
+                    }}
+                  >
+                    <Plus size={14} />
+                    {isAddingRole ? 'Adding...' : 'Add Role'}
+                  </button>
+                </div>
+
+                {/* Role Keywords Input */}
                 <input
                   type="text"
-                  placeholder="Enter custom job role (e.g. Python Developer)..."
-                  value={newRoleInput}
-                  onChange={(e) => {
-                    setNewRoleInput(e.target.value);
-                    if (roleError) setRoleError(null);
-                  }}
+                  placeholder="Role keywords (comma-separated, e.g. django, fastapi, flask, pandas)..."
+                  value={newRoleKeywords}
+                  onChange={(e) => setNewRoleKeywords(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       e.preventDefault();
@@ -364,44 +513,17 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                     }
                   }}
                   style={{
-                    flex: 1,
-                    padding: '9px 14px',
+                    width: '100%',
+                    padding: '8px 14px',
                     borderRadius: 10,
-                    border: roleError ? '1px solid #ef4444' : '1px solid #cbd5e1',
-                    background: '#ffffff',
+                    border: '1px solid #cbd5e1',
+                    background: 'rgba(255, 255, 255, 0.75)',
                     color: 'var(--text-primary)',
-                    fontSize: '0.85rem',
+                    fontSize: '0.82rem',
                     outline: 'none',
-                    boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.05)',
+                    boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.04)',
                   }}
                 />
-                <button
-                  type="button"
-                  onClick={handleAddCustomRole}
-                  disabled={isAddingRole || !newRoleInput.trim()}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 6,
-                    padding: '8px 16px',
-                    borderRadius: 10,
-                    border: 'none',
-                    background: newRoleInput.trim()
-                      ? 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)'
-                      : 'rgba(245, 158, 11, 0.3)',
-                    color: '#0f172a',
-                    fontSize: '0.82rem',
-                    fontWeight: 700,
-                    cursor: newRoleInput.trim() ? 'pointer' : 'not-allowed',
-                    whiteSpace: 'nowrap',
-                    opacity: isAddingRole ? 0.7 : 1,
-                    boxShadow: newRoleInput.trim() ? 'var(--shadow-pill)' : 'none',
-                    transition: 'all 0.15s ease',
-                  }}
-                >
-                  <Plus size={14} />
-                  {isAddingRole ? 'Adding...' : 'Add Role'}
-                </button>
               </div>
               {roleError && (
                 <div style={{ marginTop: 6, fontSize: '0.75rem', color: '#dc2626', display: 'flex', alignItems: 'center', gap: 4 }}>
@@ -430,7 +552,7 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                   padding: '9px 12px 9px 34px',
                   borderRadius: 10,
                   border: '1px solid #cbd5e1',
-                  background: '#ffffff',
+                  background: 'rgba(255, 255, 255, 0.75)',
                   color: 'var(--text-primary)',
                   fontSize: '0.85rem',
                   outline: 'none',
@@ -471,7 +593,7 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                         : '1px solid var(--border-subtle)',
                       background: isSelected
                         ? 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)'
-                        : '#ffffff',
+                        : 'rgba(255, 255, 255, 0.65)',
                       color: isSelected ? '#0f172a' : isCustom ? '#b45309' : 'var(--text-secondary)',
                       fontSize: '0.8rem',
                       fontWeight: isSelected ? 700 : 500,
@@ -513,7 +635,7 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
               </h2>
             </div>
             <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 12 }}>
-              The scraper queries primary IT tech hubs and business districts for the selected country.
+              The scraper queries primary IT tech hubs and business districts for the selected country or custom location.
             </p>
             <select
               value={location}
@@ -523,7 +645,7 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                 padding: '10px 14px',
                 borderRadius: 10,
                 border: '1px solid #cbd5e1',
-                background: '#ffffff',
+                background: 'rgba(255, 255, 255, 0.75)',
                 color: 'var(--text-primary)',
                 fontSize: '0.9rem',
                 fontWeight: 600,
@@ -531,14 +653,146 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                 textTransform: 'capitalize',
                 cursor: 'pointer',
                 boxShadow: 'var(--shadow-sm)',
+                marginBottom: 16,
               }}
             >
-              {supportedCountries.map((c) => (
+              {allAvailableCountries.map((c) => (
                 <option key={c} value={c}>
-                  {c.toUpperCase()}
+                  {c.toUpperCase()}{customLocations.some(l => l.toLowerCase() === c.toLowerCase()) ? ' (Custom)' : ''}
                 </option>
               ))}
             </select>
+
+            {/* Custom Location Input & Quick-Add */}
+            <div
+              style={{
+                background: 'rgba(255, 255, 255, 0.45)',
+                borderRadius: 12,
+                padding: '12px 14px',
+                border: '1px dashed #cbd5e1',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+                <Plus size={14} color="#059669" />
+                <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                  Add Custom Location / Hub
+                </span>
+              </div>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <input
+                  type="text"
+                  placeholder="e.g. Germany, Singapore, Tokyo, Dubai..."
+                  value={newLocationInput}
+                  onChange={(e) => {
+                    setNewLocationInput(e.target.value);
+                    if (locationError) setLocationError(null);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddCustomLocation();
+                    }
+                  }}
+                  style={{
+                    flex: 1,
+                    padding: '8px 12px',
+                    borderRadius: 8,
+                    border: '1px solid #cbd5e1',
+                    background: 'rgba(255, 255, 255, 0.75)',
+                    color: 'var(--text-primary)',
+                    fontSize: '0.82rem',
+                    outline: 'none',
+                    boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.04)',
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => handleAddCustomLocation()}
+                  disabled={isAddingLocation || !newLocationInput.trim()}
+                  style={{
+                    padding: '8px 14px',
+                    borderRadius: 8,
+                    border: 'none',
+                    background: isAddingLocation || !newLocationInput.trim()
+                      ? '#cbd5e1'
+                      : 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                    color: '#ffffff',
+                    fontSize: '0.8rem',
+                    fontWeight: 700,
+                    cursor: isAddingLocation || !newLocationInput.trim() ? 'not-allowed' : 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 4,
+                    boxShadow: 'var(--shadow-sm)',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  <Plus size={14} />
+                  <span>{isAddingLocation ? 'Adding...' : 'Add'}</span>
+                </button>
+              </div>
+
+              {locationError && (
+                <div style={{ marginTop: 6, fontSize: '0.75rem', color: '#dc2626', display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <AlertCircle size={12} />
+                  <span>{locationError}</span>
+                </div>
+              )}
+              {locationSuccess && (
+                <div style={{ marginTop: 6, fontSize: '0.75rem', color: '#059669', display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <Check size={12} />
+                  <span>{locationSuccess}</span>
+                </div>
+              )}
+
+              {/* Added Custom Locations List */}
+              {customLocations.length > 0 && (
+                <div style={{ marginTop: 10, display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                  {customLocations.map((loc) => {
+                    const isCurrent = location.toLowerCase() === loc.toLowerCase();
+                    return (
+                      <span
+                        key={loc}
+                        onClick={() => setLocation(loc.toLowerCase())}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 6,
+                          padding: '4px 10px',
+                          borderRadius: 9999,
+                          border: isCurrent ? '1px solid #059669' : '1px solid #cbd5e1',
+                          background: isCurrent ? '#ecfdf5' : 'rgba(255, 255, 255, 0.7)',
+                          color: isCurrent ? '#047857' : '#334155',
+                          fontSize: '0.75rem',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <span style={{ textTransform: 'capitalize' }}>{loc}</span>
+                        <span
+                          role="button"
+                          title="Remove custom location"
+                          onClick={(e) => handleRemoveCustomLocation(e, loc)}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            width: 14,
+                            height: 14,
+                            borderRadius: '50%',
+                            background: 'rgba(0,0,0,0.06)',
+                            color: '#64748b',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <X size={10} />
+                        </span>
+                      </span>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
@@ -599,7 +853,7 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                     padding: '8px 12px',
                     borderRadius: 10,
                     border: '1px solid #cbd5e1',
-                    background: '#ffffff',
+                    background: 'rgba(255, 255, 255, 0.75)',
                     color: 'var(--text-primary)',
                     fontSize: '0.85rem',
                     outline: 'none',
@@ -637,7 +891,7 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                     padding: '8px 12px',
                     borderRadius: 10,
                     border: '1px solid #cbd5e1',
-                    background: '#ffffff',
+                    background: 'rgba(255, 255, 255, 0.75)',
                     color: 'var(--text-primary)',
                     fontSize: '0.85rem',
                     outline: 'none',
@@ -713,7 +967,7 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                       border: isChecked
                         ? `1px solid ${site.color}`
                         : '1px solid var(--border-subtle)',
-                      background: isChecked ? `${site.color}15` : '#ffffff',
+                      background: isChecked ? `${site.color}15` : 'rgba(255, 255, 255, 0.65)',
                       color: isChecked ? 'var(--text-primary)' : 'var(--text-secondary)',
                       fontSize: '0.85rem',
                       fontWeight: 700,

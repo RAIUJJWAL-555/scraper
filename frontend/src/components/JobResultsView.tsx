@@ -204,7 +204,7 @@ export const JobResultsView: React.FC<JobResultsViewProps> = ({
                 padding: '9px 12px 9px 34px',
                 borderRadius: 10,
                 border: '1px solid #cbd5e1',
-                background: '#ffffff',
+                background: 'rgba(255, 255, 255, 0.75)',
                 color: 'var(--text-primary)',
                 fontSize: '0.85rem',
                 outline: 'none',
@@ -226,7 +226,7 @@ export const JobResultsView: React.FC<JobResultsViewProps> = ({
                 padding: '9px 12px',
                 borderRadius: 10,
                 border: '1px solid #cbd5e1',
-                background: '#ffffff',
+                background: 'rgba(255, 255, 255, 0.75)',
                 color: 'var(--text-primary)',
                 fontSize: '0.85rem',
                 outline: 'none',
@@ -274,7 +274,7 @@ export const JobResultsView: React.FC<JobResultsViewProps> = ({
                 padding: '6px 10px',
                 borderRadius: 8,
                 border: '1px solid #cbd5e1',
-                background: '#ffffff',
+                background: 'rgba(255, 255, 255, 0.75)',
                 color: 'var(--text-primary)',
                 fontSize: '0.8rem',
                 outline: 'none',
@@ -310,7 +310,7 @@ export const JobResultsView: React.FC<JobResultsViewProps> = ({
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
               <thead>
-                <tr style={{ background: '#f8fafc', borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-secondary)' }}>
+                <tr style={{ background: 'rgba(241, 245, 249, 0.65)', borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-secondary)' }}>
                   <th style={{ padding: '14px 18px', fontWeight: 700 }}>Title & Company</th>
                   <th style={{ padding: '14px 18px', fontWeight: 700 }}>Module</th>
                   <th style={{ padding: '14px 18px', fontWeight: 700 }}>Location</th>

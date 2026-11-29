@@ -1,11 +1,11 @@
 :root {
-  /* Luxury Light Theme Palette */
+  /* Luxury Light Theme Palette - Transparent Glass Overlays */
   --bg-main: #f8fafc;
-  --bg-surface: #ffffff;
-  --bg-card: rgba(255, 255, 255, 0.88);
-  --bg-card-hover: rgba(255, 255, 255, 0.98);
-  --bg-input: #ffffff;
-  --bg-input-focus: #ffffff;
+  --bg-surface: rgba(255, 255, 255, 0.45);
+  --bg-card: rgba(255, 255, 255, 0.40);
+  --bg-card-hover: rgba(255, 255, 255, 0.55);
+  --bg-input: rgba(255, 255, 255, 0.65);
+  --bg-input-focus: rgba(255, 255, 255, 0.85);
   --bg-terminal: #0b0f19;
   
   --border-subtle: rgba(15, 23, 42, 0.08);
@@ -38,8 +38,8 @@
   --font-mono: 'JetBrains Mono', ui-monospace, Menlo, Monaco, Consolas, monospace;
   
   --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
-  --shadow-card: 0 10px 30px -5px rgba(15, 23, 42, 0.05), 0 4px 6px -2px rgba(15, 23, 42, 0.02);
-  --shadow-card-hover: 0 20px 40px -8px rgba(15, 23, 42, 0.08), 0 6px 12px -2px rgba(15, 23, 42, 0.03);
+  --shadow-card: 0 10px 30px -5px rgba(15, 23, 42, 0.04), 0 4px 6px -2px rgba(15, 23, 42, 0.02);
+  --shadow-card-hover: 0 20px 40px -8px rgba(15, 23, 42, 0.07), 0 6px 12px -2px rgba(15, 23, 42, 0.03);
   --shadow-glow: 0 0 25px -4px rgba(245, 158, 11, 0.25);
   --shadow-pill: 0 6px 16px -2px rgba(245, 158, 11, 0.35);
 }
@@ -75,25 +75,26 @@ body {
   z-index: 1;
 }
 
-/* Glassmorphism Card Utility */
+/* Glassmorphism Transparent Card Utility */
 .glass-panel {
   background: var(--bg-card);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--border-subtle);
   border-radius: 24px;
   box-shadow: var(--shadow-card);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
 .glass-panel:hover {
+  background: var(--bg-card-hover);
   box-shadow: var(--shadow-card-hover);
 }
 
 .glass-panel-subtle {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(255, 255, 255, 0.32);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--border-subtle);
   border-radius: 16px;
 }
@@ -101,52 +102,83 @@ body {
 /* Ambient Visual Elements */
 .ambient-side-image {
   position: fixed;
-  right: -20px;
+  right: 0;
   bottom: 0;
-  max-height: 75vh;
+  max-height: 85vh;
   width: auto;
   pointer-events: none;
-  opacity: 0.18;
+  opacity: 0.85;
   z-index: 0;
-  mix-blend-mode: multiply;
   transition: opacity 0.3s ease, transform 0.3s ease;
   user-select: none;
+  filter: drop-shadow(-8px 10px 25px rgba(15, 23, 42, 0.12));
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 1280px) {
   .ambient-side-image {
-    opacity: 0.08;
-    max-height: 50vh;
+    opacity: 0.65;
+    max-height: 75vh;
+  }
+}
+
+@media (max-width: 1024px) {
+  .ambient-side-image {
+    opacity: 0.45;
+    max-height: 60vh;
   }
 }
 
 @media (max-width: 768px) {
   .ambient-side-image {
-    display: none;
+    opacity: 0.25;
+    max-height: 45vh;
   }
 }
 
+/* Center Logo - 60vw behind the boxes with 100% visibility */
 .ambient-center-bat {
-  max-width: 220px;
-  width: 100%;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 60vw;
+  max-width: 60vw;
   height: auto;
-  opacity: 0.22;
-  margin: 0 auto;
+  opacity: 1;
+  z-index: 0;
+  margin: 0;
   display: block;
   pointer-events: none;
-  mix-blend-mode: multiply;
+  filter: drop-shadow(0 15px 35px rgba(15, 23, 42, 0.12));
   transition: opacity 0.3s ease, transform 0.3s ease;
   user-select: none;
 }
 
+@media (max-width: 768px) {
+  .ambient-center-bat {
+    width: 85vw;
+    max-width: 85vw;
+  }
+}
+
+/* Footer Emblem - covers 50% vw, sitting at 0px from footer bottom */
 .footer-emblem {
-  max-height: 48px;
-  width: auto;
+  width: 50vw;
+  max-width: 50vw;
+  height: auto;
   object-fit: contain;
-  opacity: 0.85;
-  margin: 0 auto 12px;
+  opacity: 1;
+  margin: 16px auto 0px;
   display: block;
   user-select: none;
+  filter: drop-shadow(0 -4px 16px rgba(15, 23, 42, 0.1));
+}
+
+@media (max-width: 768px) {
+  .footer-emblem {
+    width: 80vw;
+    max-width: 80vw;
+  }
 }
 
 /* Reference Signature Pill Navigation Button */
