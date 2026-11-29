@@ -48,6 +48,6 @@ for /f "tokens=5" %%a in ('netstat -a -n -o ^| findstr :%PORT% ^| findstr LISTEN
 :: 5. Start the Uvicorn server
 echo 🚀 Starting JobSpy Backend on http://127.0.0.1:%PORT% ...
 echo ℹ️  Keep this terminal window open while using the Chrome extension.
-"%VENV_PYTHON%" -m uvicorn backend.app.main:app --host 127.0.0.1 --port %PORT%
+"%VENV_PYTHON%" -m uvicorn backend.app.main:app  --host 127.0.0.1 --port %PORT%
 
 endlocal
