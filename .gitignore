@@ -34,3 +34,6 @@ frontend/node_modules/
 frontend/dist/
 frontend/.vitest-cache/
 scraper-extension.zip
+.venv/
+backend/.env
+__pycache__/
