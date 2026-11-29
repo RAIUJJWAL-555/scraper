@@ -249,6 +249,19 @@ class CustomLocationCreateRequest(BaseModel):
 class CustomLocationResponse(BaseModel):
     name: str
     countries: List[str]
+    locations: Optional[List[str]] = None
+    message: str
+
+
+class CustomCityCreateRequest(BaseModel):
+    country: str = Field(..., min_length=2, max_length=60, description="Country to add the city to")
+    city: str = Field(..., min_length=2, max_length=120, description="City name or comma-separated city names")
+
+
+class CustomCityResponse(BaseModel):
+    country: str
+    cities: List[str]
+    added: List[str]
     message: str
 
 
@@ -258,4 +271,6 @@ CustomModuleCreateRequest.model_rebuild()
 CustomModuleResponse.model_rebuild()
 CustomLocationCreateRequest.model_rebuild()
 CustomLocationResponse.model_rebuild()
+CustomCityCreateRequest.model_rebuild()
+CustomCityResponse.model_rebuild()
 

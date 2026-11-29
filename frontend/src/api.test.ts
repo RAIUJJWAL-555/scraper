@@ -163,21 +163,86 @@ describe('Frontend API Client', () => {
     expect(res.jobs[0].job_title).toBe('SAP FICO Consultant');
   });
 
-  it('adds a custom job role successfully', async () => {
+  it('adds a custom job role with keywords successfully', async () => {
     const mockModuleResponse = {
       name: 'Python Developer',
       modules: ['SAP FICO', 'Python Developer'],
       message: "Custom job role 'Python Developer' successfully added and ready for search.",
     };
 
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
       ok: true,
       json: async () => mockModuleResponse,
     } as Response);
 
-    const res = await api.addCustomModule('Python Developer');
+    const res = await api.addCustomModule('Python Developer', ['Django', 'FastAPI']);
     expect(res.name).toBe('Python Developer');
     expect(res.modules).toContain('Python Developer');
+    expect(fetchSpy).toHaveBeenCalledWith(
+      expect.stringContaining('/api/modules'),
+      expect.objectContaining({
+        body: JSON.stringify({ name: 'Python Developer', keywords: ['Django', 'FastAPI'] }),
+      })
+    );
+  });
+
+  it('adds a custom location successfully', async () => {
+    const mockLocationResponse = {
+      name: 'Germany',
+      locations: ['india', 'germany'],
+      message: "Custom location 'Germany' successfully added.",
+    };
+
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: async () => mockLocationResponse,
+    } as Response);
+
+    const res = await api.addCustomLocation('Germany');
+    expect(res.name).toBe('Germany');
+    expect(res.locations).toContain('germany');
+    expect(fetchSpy).toHaveBeenCalledWith(
+      expect.stringContaining('/api/locations'),
+      expect.objectContaining({
+        body: JSON.stringify({ name: 'Germany' }),
+      })
+    );
+  });
+
+  it('fetches cities mapping and adds custom city to country', async () => {
+    const mockCities = {
+      india: ['Bengaluru', 'Hyderabad'],
+    };
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: async () => mockCities,
+    } as Response);
+
+    const cities = await api.getCities();
+    expect(cities.india).toContain('Bengaluru');
+
+    const mockAddCityResponse = {
+      country: 'india',
+      cities: ['Pune', 'Bengaluru', 'Hyderabad'],
+      added: ['Pune'],
+      message: 'Added 1 city to India.',
+    };
+
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: async () => mockAddCityResponse,
+    } as Response);
+
+    const addRes = await api.addCustomCity('india', 'Pune');
+    expect(addRes.country).toBe('india');
+    expect(addRes.cities).toContain('Pune');
+    expect(fetchSpy).toHaveBeenCalledWith(
+      expect.stringContaining('/api/locations/cities'),
+      expect.objectContaining({
+        body: JSON.stringify({ country: 'india', city: 'Pune' }),
+      })
+    );
   });
 
   it('handles network failure gracefully', async () => {

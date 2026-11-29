@@ -14,6 +14,9 @@ export const REQUIRED_STORAGE_KEYS = [
   'jobspy_active_scrape_id',
   'jobspy_recent_scrapes',
   'jobspy_custom_roles',
+  'jobspy_custom_locations',
+  'jobspy_custom_cities',
+  'jobspy_role_keywords',
 ] as const;
 
 export type StorageKey = typeof REQUIRED_STORAGE_KEYS[number] | string;

@@ -5,6 +5,7 @@ import {
   CheckSquare,
   Globe,
   Layers,
+  MapPin,
   Play,
   Plus,
   Search,
@@ -105,6 +106,16 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
   const [locationError, setLocationError] = useState<string | null>(null);
   const [locationSuccess, setLocationSuccess] = useState<string | null>(null);
 
+  // Custom Cities state
+  const [customCitiesMap, setCustomCitiesMap] = useState<Record<string, string[]>>(() => {
+    return storage.get<Record<string, string[]>>('jobspy_custom_cities', {});
+  });
+  const [newCityInput, setNewCityInput] = useState<string>('');
+  const [isAddingCity, setIsAddingCity] = useState<boolean>(false);
+  const [cityError, setCityError] = useState<string | null>(null);
+  const [citySuccess, setCitySuccess] = useState<string | null>(null);
+  const [allConfiguredCities, setAllConfiguredCities] = useState<Record<string, string[]>>({});
+
   const [selectedCategories, setSelectedCategories] = useState<string[]>(['SAP FICO', 'SAP MM']);
   const [location, setLocation] = useState<string>('india');
   const [jobsPerCategory, setJobsPerCategory] = useState<number>(20);
@@ -123,7 +134,14 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
   const [sapTitleOnly, setSapTitleOnly] = useState<boolean>(false);
   const [categorySearch, setCategorySearch] = useState<string>('');
 
-  // Background sync any saved custom roles and locations with backend on mount
+  // Fetch initial configured cities on mount
+  useEffect(() => {
+    api.getCities()
+      .then((cities) => setAllConfiguredCities(cities))
+      .catch(() => {});
+  }, []);
+
+  // Background sync any saved custom roles, locations, and cities with backend on mount
   useEffect(() => {
     if (customRoles.length > 0) {
       customRoles.forEach((role) => {
@@ -134,6 +152,13 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
     if (customLocations.length > 0) {
       customLocations.forEach((loc) => {
         api.addCustomLocation(loc).catch(() => {});
+      });
+    }
+    if (Object.keys(customCitiesMap).length > 0) {
+      Object.entries(customCitiesMap).forEach(([cntry, cList]) => {
+        if (cList.length > 0) {
+          api.addCustomCity(cntry, cList.join(', ')).catch(() => {});
+        }
       });
     }
   }, []);
@@ -285,6 +310,75 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
     if (location.toLowerCase() === locLower) {
       setLocation('india');
     }
+  };
+
+  const handleAddCustomCity = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const effectiveCountry = location.trim().toLowerCase();
+    const trimmedCity = newCityInput.trim();
+    if (!effectiveCountry) {
+      setCityError('Please select a target country first.');
+      return;
+    }
+    if (!trimmedCity) {
+      setCityError('Please enter city name(s) (e.g. Pune, Indore, Berlin).');
+      return;
+    }
+    if (trimmedCity.length < 2) {
+      setCityError('City name must be at least 2 characters long.');
+      return;
+    }
+
+    setCityError(null);
+    setIsAddingCity(true);
+    try {
+      const res = await api.addCustomCity(effectiveCountry, trimmedCity);
+      const addedList =
+        res.added && res.added.length > 0
+          ? res.added
+          : trimmedCity.split(',').map((c) => c.trim()).filter((c) => c.length > 0);
+
+      setCustomCitiesMap((prev) => {
+        const prevList = prev[effectiveCountry] || [];
+        const nextList = Array.from(new Set([...addedList, ...prevList]));
+        const next = { ...prev, [effectiveCountry]: nextList };
+        storage.set('jobspy_custom_cities', next);
+        return next;
+      });
+
+      setAllConfiguredCities((prev) => ({
+        ...prev,
+        [effectiveCountry]: res.cities,
+      }));
+
+      setNewCityInput('');
+      setCitySuccess(`Added "${addedList.join(', ')}" to ${effectiveCountry.toUpperCase()}!`);
+      setTimeout(() => setCitySuccess(null), 3500);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Could not add city to country';
+      setCityError(msg);
+    } finally {
+      setIsAddingCity(false);
+    }
+  };
+
+  const handleRemoveCustomCity = (country: string, city: string) => {
+    const cLower = country.toLowerCase();
+    setCustomCitiesMap((prev) => {
+      const prevList = prev[cLower] || [];
+      const nextList = prevList.filter((c) => c.toLowerCase() !== city.toLowerCase());
+      const next = { ...prev, [cLower]: nextList };
+      storage.set('jobspy_custom_cities', next);
+      return next;
+    });
+
+    setAllConfiguredCities((prev) => {
+      const prevList = prev[cLower] || [];
+      return {
+        ...prev,
+        [cLower]: prevList.filter((c) => c.toLowerCase() !== city.toLowerCase()),
+      };
+    });
   };
 
   const toggleSite = (siteId: string) => {
@@ -792,6 +886,158 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                   })}
                 </div>
               )}
+            </div>
+
+            {/* Custom Cities Manager for Country */}
+            <div
+              style={{
+                marginTop: 14,
+                background: 'rgba(255, 255, 255, 0.45)',
+                borderRadius: 12,
+                padding: '12px 14px',
+                border: '1px dashed #cbd5e1',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <MapPin size={14} color="#2563eb" />
+                  <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                    Add City to {location.toUpperCase()}
+                  </span>
+                </div>
+                <span style={{ fontSize: '0.7rem', color: '#64748b' }}>
+                  Targeted IT hubs
+                </span>
+              </div>
+
+              <div style={{ display: 'flex', gap: 8 }}>
+                <input
+                  type="text"
+                  placeholder="e.g. Pune, Indore, Berlin, Munich..."
+                  value={newCityInput}
+                  onChange={(e) => {
+                    setNewCityInput(e.target.value);
+                    if (cityError) setCityError(null);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddCustomCity();
+                    }
+                  }}
+                  style={{
+                    flex: 1,
+                    padding: '8px 12px',
+                    borderRadius: 8,
+                    border: '1px solid #cbd5e1',
+                    background: 'rgba(255, 255, 255, 0.75)',
+                    color: 'var(--text-primary)',
+                    fontSize: '0.82rem',
+                    outline: 'none',
+                    boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.04)',
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => handleAddCustomCity()}
+                  disabled={isAddingCity || !newCityInput.trim()}
+                  style={{
+                    padding: '8px 14px',
+                    borderRadius: 8,
+                    border: 'none',
+                    background: isAddingCity || !newCityInput.trim()
+                      ? '#cbd5e1'
+                      : 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
+                    color: '#ffffff',
+                    fontSize: '0.8rem',
+                    fontWeight: 700,
+                    cursor: isAddingCity || !newCityInput.trim() ? 'not-allowed' : 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 4,
+                    boxShadow: 'var(--shadow-sm)',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  <Plus size={14} />
+                  <span>{isAddingCity ? 'Adding...' : 'Add City'}</span>
+                </button>
+              </div>
+
+              {cityError && (
+                <div style={{ marginTop: 6, fontSize: '0.75rem', color: '#dc2626', display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <AlertCircle size={12} />
+                  <span>{cityError}</span>
+                </div>
+              )}
+              {citySuccess && (
+                <div style={{ marginTop: 6, fontSize: '0.75rem', color: '#059669', display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <Check size={12} />
+                  <span>{citySuccess}</span>
+                </div>
+              )}
+
+              {/* Display of cities for selected country */}
+              {(() => {
+                const cKey = location.toLowerCase();
+                const defaultList = allConfiguredCities[cKey] || [];
+                const userList = customCitiesMap[cKey] || [];
+                const mergedCities = Array.from(new Set([...userList, ...defaultList]));
+
+                if (mergedCities.length === 0) return null;
+
+                return (
+                  <div style={{ marginTop: 10 }}>
+                    <div style={{ fontSize: '0.7rem', fontWeight: 600, color: '#64748b', marginBottom: 5 }}>
+                      Active IT hubs for {location.toUpperCase()}:
+                    </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, maxHeight: 110, overflowY: 'auto' }}>
+                      {mergedCities.map((c) => {
+                        const isCustom = userList.some((u) => u.toLowerCase() === c.toLowerCase());
+                        return (
+                          <span
+                            key={c}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 5,
+                              padding: '3px 8px',
+                              borderRadius: 9999,
+                              border: isCustom ? '1px solid #93c5fd' : '1px solid #e2e8f0',
+                              background: isCustom ? '#eff6ff' : 'rgba(255, 255, 255, 0.7)',
+                              color: isCustom ? '#1d4ed8' : '#475569',
+                              fontSize: '0.72rem',
+                              fontWeight: isCustom ? 700 : 500,
+                            }}
+                          >
+                            <span>{c}</span>
+                            {isCustom && (
+                              <span
+                                role="button"
+                                title={`Remove ${c}`}
+                                onClick={() => handleRemoveCustomCity(location, c)}
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  width: 13,
+                                  height: 13,
+                                  borderRadius: '50%',
+                                  background: 'rgba(0,0,0,0.08)',
+                                  color: '#64748b',
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                <X size={9} />
+                              </span>
+                            )}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           </div>
         </div>

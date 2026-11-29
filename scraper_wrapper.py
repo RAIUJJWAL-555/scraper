@@ -113,6 +113,44 @@ def add_custom_location(name: str) -> str:
     return clean_lower
 
 
+def add_custom_city(country: str, city: str) -> Dict[str, Any]:
+    """Register a custom city or comma-separated cities for a country."""
+    clean_country = country.strip().lower()
+    if not clean_country:
+        raise ValueError("Country name cannot be empty.")
+    clean_city = city.strip()
+    if not clean_city:
+        raise ValueError("City name cannot be empty.")
+
+    if clean_country not in [c.lower() for c in SUPPORTED_COUNTRIES]:
+        add_custom_location(clean_country)
+
+    existing_cities = COUNTRY_IT_CITIES.setdefault(clean_country, [])
+    cities_to_add = [c.strip().title() for c in clean_city.split(",") if c.strip()]
+    added = []
+    for c in cities_to_add:
+        if c.casefold() not in {x.casefold() for x in existing_cities}:
+            existing_cities.insert(0, c)
+            added.append(c)
+
+    return {
+        "country": clean_country,
+        "cities": existing_cities,
+        "added": added,
+    }
+
+
+def remove_custom_city(country: str, city: str) -> List[str]:
+    """Remove a custom city from a country's configured cities."""
+    clean_country = country.strip().lower()
+    clean_city = city.strip().casefold()
+    if clean_country in COUNTRY_IT_CITIES:
+        COUNTRY_IT_CITIES[clean_country] = [
+            c for c in COUNTRY_IT_CITIES[clean_country] if c.casefold() != clean_city
+        ]
+    return COUNTRY_IT_CITIES.get(clean_country, [])
+
+
 
 @dataclass
 class ScrapeResult:

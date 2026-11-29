@@ -1,5 +1,5 @@
 import React from 'react';
-import { Activity, CheckCircle2, Compass, RefreshCw, Sparkles, Wifi, WifiOff } from 'lucide-react';
+import { Activity, CheckCircle2, Compass, RefreshCw, Wifi, WifiOff } from 'lucide-react';
 import type { HealthResponse } from '../api';
 
 interface NavbarProps {

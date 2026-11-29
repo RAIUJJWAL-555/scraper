@@ -285,10 +285,24 @@ export const api = {
 
   async addCustomLocation(
     name: string
-  ): Promise<{ name: string; countries: string[]; message: string }> {
-    return callApi<{ name: string; countries: string[]; message: string }>('/api/locations', {
+  ): Promise<{ name: string; countries: string[]; locations?: string[]; message: string }> {
+    return callApi<{ name: string; countries: string[]; locations?: string[]; message: string }>('/api/locations', {
       method: 'POST',
       body: { name },
+    });
+  },
+
+  async getCities(): Promise<Record<string, string[]>> {
+    return callApi<Record<string, string[]>>('/api/locations/cities');
+  },
+
+  async addCustomCity(
+    country: string,
+    city: string
+  ): Promise<{ country: string; cities: string[]; added: string[]; message: string }> {
+    return callApi<{ country: string; cities: string[]; added: string[]; message: string }>('/api/locations/cities', {
+      method: 'POST',
+      body: { country, city },
     });
   },
 

@@ -127,6 +127,71 @@ class TestCustomModuleEndpoints:
         response = client.post("/api/modules", json={"name": " "})
         assert response.status_code == 422
 
+    def test_post_custom_module_with_keywords(self):
+        payload = {
+            "name": "Cloud Security Architect",
+            "keywords": ["AWS Security", "GuardDuty", "IAM", "CISSP"]
+        }
+        response = client.post("/api/modules", json=payload)
+        assert response.status_code == 201
+        data = response.json()
+        assert data["name"] == "Cloud Security Architect"
+        assert "Cloud Security Architect" in data["modules"]
+
+
+class TestCustomLocationEndpoints:
+    def test_post_custom_location_success(self):
+        payload = {"name": "Germany"}
+        response = client.post("/api/locations", json=payload)
+        assert response.status_code == 201
+        data = response.json()
+        assert data["name"].lower() == "germany"
+        assert "germany" in [loc.lower() for loc in data["locations"]]
+
+        # Verify it can be submitted to /api/scrapes without 422 error
+        with patch("backend.app.scraper_service.run_scraper", side_effect=_mock_successful_run_scraper):
+            scrape_payload = {
+                "categories": ["Python Developer"],
+                "location": "Germany",
+            }
+            res = client.post("/api/scrapes", json=scrape_payload)
+            assert res.status_code == 202
+
+    def test_post_custom_location_empty_fails(self):
+        response = client.post("/api/locations", json={"name": " "})
+        assert response.status_code == 422
+
+    def test_get_location_cities_returns_mapping(self):
+        response = client.get("/api/locations/cities")
+        assert response.status_code == 200
+        data = response.json()
+        assert isinstance(data, dict)
+        assert "india" in data
+        assert "Bengaluru" in data["india"]
+
+    def test_post_custom_city_to_existing_country(self):
+        payload = {"country": "India", "city": "Indore, Bhopal"}
+        response = client.post("/api/locations/cities", json=payload)
+        assert response.status_code == 201
+        data = response.json()
+        assert data["country"] == "india"
+        assert "Indore" in data["cities"]
+        assert "Bhopal" in data["cities"]
+        assert "Indore" in data["added"]
+
+    def test_post_custom_city_to_new_country(self):
+        payload = {"country": "Japan", "city": "Tokyo, Osaka"}
+        response = client.post("/api/locations/cities", json=payload)
+        assert response.status_code == 201
+        data = response.json()
+        assert data["country"] == "japan"
+        assert "Tokyo" in data["cities"]
+        assert "Osaka" in data["cities"]
+
+    def test_post_custom_city_empty_fails(self):
+        response = client.post("/api/locations/cities", json={"country": "India", "city": " "})
+        assert response.status_code == 422
+
 
 
 class TestScrapeRequestValidation:

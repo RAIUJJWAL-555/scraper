@@ -21,6 +21,8 @@ from backend.app.schemas import (
     JobListResponse,
     CustomLocationCreateRequest,
     CustomLocationResponse,
+    CustomCityCreateRequest,
+    CustomCityResponse,
     CustomModuleCreateRequest,
     CustomModuleResponse,
     ScrapeCreateRequest,
@@ -38,9 +40,12 @@ from scraper_wrapper import (
     STATE_ONLY_NAMES,
     SUPPORTED_COUNTRIES,
     SUPPORTED_MODULES,
+    COUNTRY_IT_CITIES,
     normalize_location,
     add_custom_module,
     add_custom_location,
+    add_custom_city,
+    remove_custom_city,
 )
 
 logger = logging.getLogger("jobspy_api")
@@ -185,7 +190,49 @@ def create_custom_location(payload: CustomLocationCreateRequest):
     return CustomLocationResponse(
         name=registered_name,
         countries=SUPPORTED_COUNTRIES,
+        locations=SUPPORTED_COUNTRIES,
         message=f"Custom location '{registered_name}' successfully added and ready for search.",
+    )
+
+
+@app.get(
+    "/api/locations/cities",
+    tags=["Locations"],
+    summary="Get configured IT cities for all countries",
+)
+def get_location_cities():
+    """Returns mapping of all supported countries to their search cities."""
+    return COUNTRY_IT_CITIES
+
+
+@app.post(
+    "/api/locations/cities",
+    response_model=CustomCityResponse,
+    status_code=status.HTTP_201_CREATED,
+    tags=["Locations"],
+    summary="Add a custom city or tech hub to a country",
+)
+def create_custom_city(payload: CustomCityCreateRequest):
+    """Dynamically registers one or more cities for a country."""
+    clean_country = payload.country.strip()
+    clean_city = payload.city.strip()
+    if not clean_country or not clean_city:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Country and city cannot be empty.",
+        )
+    try:
+        res = add_custom_city(clean_country, clean_city)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(exc),
+        )
+    return CustomCityResponse(
+        country=res["country"],
+        cities=res["cities"],
+        added=res["added"],
+        message=f"Added {len(res['added'])} city/cities to {res['country'].title()}.",
     )
 
 
