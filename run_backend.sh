@@ -64,4 +64,5 @@ fi
 # 5. Start the Uvicorn server using the explicit venv python binary
 echo "🚀 Starting JobSpy Backend on http://127.0.0.1:$PORT ..."
 echo "ℹ️  Keep this terminal window open while using the Chrome extension."
-exec "$VENV_PYTHON" -m uvicorn backend.main:app --host 127.0.0.1 --port "$PORT"
+exec "$VENV_PYTHON" -m uvicorn backend.app.main:app --host 127.0.0.1 --port "$PORT"
+
