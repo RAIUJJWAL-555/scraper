@@ -65,12 +65,12 @@ export const ActiveScrapeMonitor: React.FC<ActiveScrapeMonitorProps> = ({
   if (!scrape) {
     return (
       <div className="glass-panel" style={{ padding: 48, textAlign: 'center' }}>
-        <Clock size={40} color="#64748b" style={{ margin: '0 auto 16px' }} />
-        <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#f8fafc', marginBottom: 8 }}>
+        <Clock size={40} color="#f59e0b" style={{ margin: '0 auto 16px' }} />
+        <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: 8 }}>
           No Active Scrape Selected
         </h3>
-        <p style={{ fontSize: '0.85rem', color: '#94a3b8' }}>
-          Start a new scrape task or select a previous scrape from history to view real-time progress.
+        <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+          Start a new search task or select a previous search from history to view real-time progress.
         </p>
       </div>
     );
@@ -85,11 +85,11 @@ export const ActiveScrapeMonitor: React.FC<ActiveScrapeMonitorProps> = ({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       {/* Top Banner: Status & Overview */}
-      <div className="glass-panel" style={{ padding: 24 }}>
+      <div className="glass-panel" style={{ padding: 26 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-              <span className={`badge ${statusClass}`} style={{ fontSize: '0.8rem', padding: '4px 12px' }}>
+              <span className={`badge ${statusClass}`} style={{ fontSize: '0.8rem', padding: '5px 14px' }}>
                 <span
                   style={{
                     width: 7,
@@ -104,15 +104,15 @@ export const ActiveScrapeMonitor: React.FC<ActiveScrapeMonitorProps> = ({
               </span>
 
               {isPolling && (
-                <span style={{ fontSize: '0.75rem', color: '#6366f1', display: 'flex', alignItems: 'center', gap: 4 }}>
+                <span style={{ fontSize: '0.75rem', color: '#b45309', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
                   <RefreshCw size={12} className="animate-spin" /> Live polling
                 </span>
               )}
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontSize: '0.85rem', color: '#64748b' }}>Scrape ID:</span>
-              <code style={{ fontSize: '0.9rem', color: '#a5b4fc', fontFamily: 'var(--font-mono)' }}>
+              <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Scrape ID:</span>
+              <code style={{ fontSize: '0.88rem', color: '#b45309', fontWeight: 600, fontFamily: 'var(--font-mono)' }}>
                 {scrape.scrape_id}
               </code>
               <button
@@ -122,7 +122,7 @@ export const ActiveScrapeMonitor: React.FC<ActiveScrapeMonitorProps> = ({
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  color: copied ? '#10b981' : '#64748b',
+                  color: copied ? '#059669' : 'var(--text-muted)',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -130,7 +130,7 @@ export const ActiveScrapeMonitor: React.FC<ActiveScrapeMonitorProps> = ({
               >
                 <Copy size={14} />
               </button>
-              {copied && <span style={{ fontSize: '0.75rem', color: '#10b981' }}>Copied!</span>}
+              {copied && <span style={{ fontSize: '0.75rem', color: '#059669', fontWeight: 700 }}>Copied!</span>}
             </div>
           </div>
 
@@ -145,14 +145,15 @@ export const ActiveScrapeMonitor: React.FC<ActiveScrapeMonitorProps> = ({
                   display: 'flex',
                   alignItems: 'center',
                   gap: 8,
-                  padding: '8px 16px',
-                  borderRadius: 8,
-                  border: '1px solid rgba(239, 68, 68, 0.4)',
-                  background: 'rgba(239, 68, 68, 0.15)',
-                  color: '#f87171',
-                  fontWeight: 600,
+                  padding: '9px 18px',
+                  borderRadius: 9999,
+                  border: '1px solid rgba(239, 68, 68, 0.3)',
+                  background: 'rgba(239, 68, 68, 0.1)',
+                  color: '#dc2626',
+                  fontWeight: 700,
                   fontSize: '0.85rem',
                   cursor: isStopping ? 'not-allowed' : 'pointer',
+                  boxShadow: 'var(--shadow-sm)',
                 }}
               >
                 <PauseCircle size={16} />
@@ -166,12 +167,12 @@ export const ActiveScrapeMonitor: React.FC<ActiveScrapeMonitorProps> = ({
                   display: 'flex',
                   alignItems: 'center',
                   gap: 8,
-                  padding: '8px 16px',
-                  borderRadius: 8,
+                  padding: '9px 18px',
+                  borderRadius: 9999,
                   border: '1px solid rgba(249, 115, 22, 0.4)',
-                  background: 'rgba(249, 115, 22, 0.15)',
-                  color: '#fb923c',
-                  fontWeight: 600,
+                  background: 'rgba(249, 115, 22, 0.12)',
+                  color: '#c2410c',
+                  fontWeight: 700,
                   fontSize: '0.85rem',
                 }}
               >
@@ -188,15 +189,16 @@ export const ActiveScrapeMonitor: React.FC<ActiveScrapeMonitorProps> = ({
                   display: 'flex',
                   alignItems: 'center',
                   gap: 8,
-                  padding: '8px 18px',
-                  borderRadius: 8,
+                  padding: '9px 20px',
+                  borderRadius: 9999,
                   border: 'none',
-                  background: 'var(--primary)',
-                  color: '#fff',
-                  fontWeight: 600,
+                  background: 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)',
+                  color: '#0f172a',
+                  fontWeight: 800,
                   fontSize: '0.85rem',
                   cursor: 'pointer',
-                  boxShadow: '0 4px 12px rgba(99, 102, 241, 0.3)',
+                  boxShadow: 'var(--shadow-pill)',
+                  transition: 'all 0.15s ease',
                 }}
               >
                 View Job Results ({scrape.total_jobs})
@@ -212,10 +214,10 @@ export const ActiveScrapeMonitor: React.FC<ActiveScrapeMonitorProps> = ({
             style={{
               marginTop: 16,
               padding: '12px 16px',
-              borderRadius: 8,
+              borderRadius: 12,
               background: 'rgba(249, 115, 22, 0.1)',
               border: '1px solid rgba(249, 115, 22, 0.3)',
-              color: '#fdba74',
+              color: '#c2410c',
               fontSize: '0.85rem',
             }}
           >
@@ -228,11 +230,12 @@ export const ActiveScrapeMonitor: React.FC<ActiveScrapeMonitorProps> = ({
           <div
             style={{
               marginTop: 12,
-              padding: '8px 14px',
-              borderRadius: 8,
-              background: 'rgba(255, 255, 255, 0.05)',
+              padding: '10px 14px',
+              borderRadius: 10,
+              background: '#f1f5f9',
               fontSize: '0.8rem',
-              color: '#cbd5e1',
+              color: 'var(--text-secondary)',
+              border: '1px solid var(--border-subtle)',
             }}
           >
             {stopMessage}
@@ -245,17 +248,18 @@ export const ActiveScrapeMonitor: React.FC<ActiveScrapeMonitorProps> = ({
             style={{
               marginTop: 14,
               padding: '10px 14px',
-              borderRadius: 8,
-              background: 'rgba(15, 23, 42, 0.6)',
-              border: '1px solid var(--border-subtle)',
+              borderRadius: 10,
+              background: 'rgba(251, 191, 36, 0.1)',
+              border: '1px solid rgba(245, 158, 11, 0.25)',
               fontSize: '0.85rem',
-              color: '#93c5fd',
+              color: '#92400e',
               display: 'flex',
               alignItems: 'center',
               gap: 8,
+              fontWeight: 600,
             }}
           >
-            <Clock size={15} color="#60a5fa" />
+            <Clock size={15} color="#d97706" />
             <span>{scrape.progress_info}</span>
           </div>
         )}
@@ -272,24 +276,24 @@ export const ActiveScrapeMonitor: React.FC<ActiveScrapeMonitorProps> = ({
           }}
         >
           <div>
-            <div style={{ fontSize: '0.75rem', color: '#64748b' }}>Location</div>
-            <div style={{ fontSize: '0.95rem', fontWeight: 600, color: '#f8fafc', textTransform: 'capitalize' }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Location</div>
+            <div style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)', textTransform: 'capitalize' }}>
               {scrape.location}
             </div>
           </div>
           <div>
-            <div style={{ fontSize: '0.75rem', color: '#64748b' }}>Target Per Category</div>
-            <div style={{ fontSize: '0.95rem', fontWeight: 600, color: '#f8fafc' }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Target Per Category</div>
+            <div style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)' }}>
               {scrape.jobs_per_category} jobs
             </div>
           </div>
           <div>
-            <div style={{ fontSize: '0.75rem', color: '#64748b' }}>Total Collected</div>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Total Collected</div>
             <div
               style={{
-                fontSize: '1.05rem',
-                fontWeight: 700,
-                color: countFlash ? '#6ee7b7' : '#34d399',
+                fontSize: '1.15rem',
+                fontWeight: 800,
+                color: countFlash ? '#047857' : '#059669',
                 transition: 'color 0.3s ease, transform 0.3s ease',
                 transform: countFlash ? 'scale(1.15)' : 'scale(1)',
                 display: 'inline-block',
@@ -299,14 +303,14 @@ export const ActiveScrapeMonitor: React.FC<ActiveScrapeMonitorProps> = ({
             </div>
           </div>
           <div>
-            <div style={{ fontSize: '0.75rem', color: '#64748b' }}>Started At</div>
-            <div style={{ fontSize: '0.85rem', color: '#cbd5e1' }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Started At</div>
+            <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
               {scrape.started_at ? new Date(scrape.started_at).toLocaleTimeString() : 'Queued...'}
             </div>
           </div>
           <div>
-            <div style={{ fontSize: '0.75rem', color: '#64748b' }}>Completed At</div>
-            <div style={{ fontSize: '0.85rem', color: '#cbd5e1' }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Completed At</div>
+            <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
               {scrape.completed_at ? new Date(scrape.completed_at).toLocaleTimeString() : 'In progress'}
             </div>
           </div>
@@ -315,7 +319,7 @@ export const ActiveScrapeMonitor: React.FC<ActiveScrapeMonitorProps> = ({
         {/* Per-Category Counts */}
         {Object.keys(scrape.module_counts || {}).length > 0 && (
           <div style={{ marginTop: 20 }}>
-            <div style={{ fontSize: '0.8rem', fontWeight: 600, color: '#94a3b8', marginBottom: 8 }}>
+            <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: 8 }}>
               Category Results Breakdown
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -326,15 +330,16 @@ export const ActiveScrapeMonitor: React.FC<ActiveScrapeMonitorProps> = ({
                     display: 'flex',
                     alignItems: 'center',
                     gap: 6,
-                    padding: '4px 10px',
-                    borderRadius: 6,
-                    background: 'rgba(255, 255, 255, 0.05)',
+                    padding: '5px 12px',
+                    borderRadius: 8,
+                    background: '#ffffff',
                     border: '1px solid var(--border-subtle)',
                     fontSize: '0.8rem',
+                    boxShadow: 'var(--shadow-sm)',
                   }}
                 >
-                  <span style={{ color: '#cbd5e1' }}>{mod}:</span>
-                  <span style={{ fontWeight: 700, color: count > 0 ? '#34d399' : '#f87171' }}>
+                  <span style={{ color: 'var(--text-secondary)', fontWeight: 500 }}>{mod}:</span>
+                  <span style={{ fontWeight: 800, color: count > 0 ? '#059669' : '#dc2626' }}>
                     {count}/{scrape.jobs_per_category}
                   </span>
                 </div>
@@ -349,10 +354,10 @@ export const ActiveScrapeMonitor: React.FC<ActiveScrapeMonitorProps> = ({
             style={{
               marginTop: 16,
               padding: '12px 16px',
-              borderRadius: 8,
-              background: 'rgba(239, 68, 68, 0.15)',
-              border: '1px solid rgba(239, 68, 68, 0.4)',
-              color: '#fca5a5',
+              borderRadius: 10,
+              background: 'rgba(239, 68, 68, 0.1)',
+              border: '1px solid rgba(239, 68, 68, 0.3)',
+              color: '#b91c1c',
               fontSize: '0.85rem',
             }}
           >
@@ -365,10 +370,10 @@ export const ActiveScrapeMonitor: React.FC<ActiveScrapeMonitorProps> = ({
             style={{
               marginTop: 12,
               padding: '10px 14px',
-              borderRadius: 8,
+              borderRadius: 10,
               background: 'rgba(245, 158, 11, 0.1)',
               border: '1px solid rgba(245, 158, 11, 0.3)',
-              color: '#fcd34d',
+              color: '#b45309',
               fontSize: '0.85rem',
             }}
           >
@@ -380,23 +385,23 @@ export const ActiveScrapeMonitor: React.FC<ActiveScrapeMonitorProps> = ({
       </div>
 
       {/* Terminal Logs Panel */}
-      <div className="glass-panel" style={{ padding: 20 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+      <div className="glass-panel" style={{ padding: 22 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Terminal size={18} color="#818cf8" />
-            <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#f8fafc' }}>
+            <Terminal size={18} color="#d97706" />
+            <h3 style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--text-primary)' }}>
               Per-Job Isolated Execution Logs
             </h3>
-            <span style={{ fontSize: '0.75rem', color: '#64748b' }}>({logs.length} lines)</span>
+            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>({logs.length} lines)</span>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.75rem', color: '#94a3b8', cursor: 'pointer' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.75rem', color: 'var(--text-secondary)', cursor: 'pointer', fontWeight: 600 }}>
               <input
                 type="checkbox"
                 checked={autoScroll}
                 onChange={(e) => setAutoScroll(e.target.checked)}
-                style={{ accentColor: 'var(--primary)', cursor: 'pointer' }}
+                style={{ accentColor: '#f59e0b', cursor: 'pointer' }}
               />
               Auto-scroll
             </label>
@@ -406,16 +411,18 @@ export const ActiveScrapeMonitor: React.FC<ActiveScrapeMonitorProps> = ({
               onClick={onRefreshLogs}
               title="Refresh logs"
               style={{
-                background: 'transparent',
+                background: '#ffffff',
                 border: '1px solid var(--border-subtle)',
-                borderRadius: 6,
-                padding: '4px 8px',
-                color: '#94a3b8',
+                borderRadius: 8,
+                padding: '4px 10px',
+                color: 'var(--text-secondary)',
                 fontSize: '0.75rem',
+                fontWeight: 600,
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 gap: 4,
+                boxShadow: 'var(--shadow-sm)',
               }}
             >
               <RefreshCw size={12} />
@@ -428,19 +435,20 @@ export const ActiveScrapeMonitor: React.FC<ActiveScrapeMonitorProps> = ({
         <div
           style={{
             background: 'var(--bg-terminal)',
-            borderRadius: 10,
-            border: '1px solid rgba(255, 255, 255, 0.05)',
-            padding: '14px 16px',
+            borderRadius: 14,
+            border: '1px solid rgba(0, 0, 0, 0.1)',
+            padding: '16px 18px',
             height: 380,
             overflowY: 'auto',
             fontFamily: 'var(--font-mono)',
             fontSize: '0.8rem',
             lineHeight: 1.6,
-            color: '#cbd5e1',
+            color: '#e2e8f0',
+            boxShadow: 'inset 0 2px 8px rgba(0,0,0,0.4)',
           }}
         >
           {logs.length === 0 ? (
-            <div style={{ color: '#475569', fontStyle: 'italic' }}>
+            <div style={{ color: '#64748b', fontStyle: 'italic' }}>
               Waiting for log entries...
             </div>
           ) : (
@@ -452,7 +460,7 @@ export const ActiveScrapeMonitor: React.FC<ActiveScrapeMonitorProps> = ({
               let color = '#cbd5e1';
               if (isError) color = '#f87171';
               else if (isSuccess) color = '#34d399';
-              else if (isPlatform) color = '#93c5fd';
+              else if (isPlatform) color = '#fbbf24';
 
               return (
                 <div key={idx} style={{ color, wordBreak: 'break-word', whiteSpace: 'pre-wrap' }}>

@@ -262,12 +262,12 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
           <div className="glass-panel" style={{ padding: 24 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Layers size={18} color="#818cf8" />
-                <h2 style={{ fontSize: '1rem', fontWeight: 700, color: '#f8fafc' }}>
+                <Layers size={18} color="#d97706" />
+                <h2 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                   Target Modules & Categories
                 </h2>
               </div>
-              <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#818cf8', background: 'rgba(99, 102, 241, 0.1)', padding: '2px 8px', borderRadius: 9999 }}>
+              <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#b45309', background: 'rgba(245, 158, 11, 0.12)', padding: '3px 10px', borderRadius: 9999 }}>
                 {selectedCategories.length} selected
               </span>
             </div>
@@ -279,13 +279,14 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                 onClick={selectSapModules}
                 style={{
                   fontSize: '0.75rem',
-                  padding: '4px 10px',
-                  borderRadius: 6,
-                  border: '1px solid rgba(99, 102, 241, 0.4)',
-                  background: 'rgba(99, 102, 241, 0.15)',
-                  color: '#c7d2fe',
+                  padding: '5px 12px',
+                  borderRadius: 8,
+                  border: '1px solid rgba(245, 158, 11, 0.4)',
+                  background: 'rgba(251, 191, 36, 0.15)',
+                  color: '#92400e',
                   cursor: 'pointer',
-                  fontWeight: 600,
+                  fontWeight: 700,
+                  boxShadow: 'var(--shadow-sm)',
                 }}
               >
                 SAP Modules
@@ -295,13 +296,14 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                 onClick={selectAllCategories}
                 style={{
                   fontSize: '0.75rem',
-                  padding: '4px 10px',
-                  borderRadius: 6,
+                  padding: '5px 12px',
+                  borderRadius: 8,
                   border: '1px solid var(--border-subtle)',
-                  background: 'rgba(255, 255, 255, 0.05)',
-                  color: '#94a3b8',
+                  background: '#ffffff',
+                  color: 'var(--text-secondary)',
                   cursor: 'pointer',
-                  fontWeight: 500,
+                  fontWeight: 600,
+                  boxShadow: 'var(--shadow-sm)',
                 }}
               >
                 Select All ({allAvailableModules.length})
@@ -311,13 +313,14 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                 onClick={clearCategories}
                 style={{
                   fontSize: '0.75rem',
-                  padding: '4px 10px',
-                  borderRadius: 6,
+                  padding: '5px 12px',
+                  borderRadius: 8,
                   border: '1px solid var(--border-subtle)',
-                  background: 'rgba(255, 255, 255, 0.05)',
-                  color: '#94a3b8',
+                  background: '#ffffff',
+                  color: 'var(--text-secondary)',
                   cursor: 'pointer',
-                  fontWeight: 500,
+                  fontWeight: 600,
+                  boxShadow: 'var(--shadow-sm)',
                 }}
               >
                 Clear
@@ -327,21 +330,21 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
             {/* Manual Role Add Box */}
             <div
               style={{
-                marginBottom: 14,
-                padding: '12px 14px',
-                borderRadius: 10,
-                border: '1px solid rgba(99, 102, 241, 0.3)',
-                background: 'rgba(99, 102, 241, 0.07)',
+                marginBottom: 16,
+                padding: '14px 16px',
+                borderRadius: 14,
+                border: '1px solid rgba(245, 158, 11, 0.3)',
+                background: 'rgba(251, 191, 36, 0.08)',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <Plus size={14} color="#a5b4fc" />
-                  <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#e0e7ff' }}>
+                  <Plus size={14} color="#b45309" />
+                  <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#78350f' }}>
                     Add Custom Job Role
                   </span>
                 </div>
-                <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
+                <span style={{ fontSize: '0.72rem', color: '#92400e', fontWeight: 500 }}>
                   e.g. Python Developer, DevOps, Cloud Engineer
                 </span>
               </div>
@@ -362,13 +365,14 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                   }}
                   style={{
                     flex: 1,
-                    padding: '8px 12px',
-                    borderRadius: 8,
-                    border: roleError ? '1px solid #f87171' : '1px solid var(--border-subtle)',
-                    background: 'var(--bg-input)',
-                    color: '#f8fafc',
+                    padding: '9px 14px',
+                    borderRadius: 10,
+                    border: roleError ? '1px solid #ef4444' : '1px solid #cbd5e1',
+                    background: '#ffffff',
+                    color: 'var(--text-primary)',
                     fontSize: '0.85rem',
                     outline: 'none',
+                    boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.05)',
                   }}
                 />
                 <button
@@ -379,18 +383,19 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                     display: 'flex',
                     alignItems: 'center',
                     gap: 6,
-                    padding: '8px 14px',
-                    borderRadius: 8,
-                    border: '1px solid rgba(99, 102, 241, 0.6)',
+                    padding: '8px 16px',
+                    borderRadius: 10,
+                    border: 'none',
                     background: newRoleInput.trim()
-                      ? 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)'
-                      : 'rgba(99, 102, 241, 0.2)',
-                    color: '#fff',
-                    fontSize: '0.8rem',
-                    fontWeight: 600,
+                      ? 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)'
+                      : 'rgba(245, 158, 11, 0.3)',
+                    color: '#0f172a',
+                    fontSize: '0.82rem',
+                    fontWeight: 700,
                     cursor: newRoleInput.trim() ? 'pointer' : 'not-allowed',
                     whiteSpace: 'nowrap',
                     opacity: isAddingRole ? 0.7 : 1,
+                    boxShadow: newRoleInput.trim() ? 'var(--shadow-pill)' : 'none',
                     transition: 'all 0.15s ease',
                   }}
                 >
@@ -399,13 +404,13 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                 </button>
               </div>
               {roleError && (
-                <div style={{ marginTop: 6, fontSize: '0.75rem', color: '#f87171', display: 'flex', alignItems: 'center', gap: 4 }}>
+                <div style={{ marginTop: 6, fontSize: '0.75rem', color: '#dc2626', display: 'flex', alignItems: 'center', gap: 4 }}>
                   <AlertCircle size={12} />
                   <span>{roleError}</span>
                 </div>
               )}
               {roleSuccess && (
-                <div style={{ marginTop: 6, fontSize: '0.75rem', color: '#34d399', display: 'flex', alignItems: 'center', gap: 4 }}>
+                <div style={{ marginTop: 6, fontSize: '0.75rem', color: '#059669', display: 'flex', alignItems: 'center', gap: 4 }}>
                   <Check size={12} />
                   <span>{roleSuccess}</span>
                 </div>
@@ -414,7 +419,7 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
 
             {/* Search Input for categories */}
             <div style={{ position: 'relative', marginBottom: 14 }}>
-              <Search size={14} color="#64748b" style={{ position: 'absolute', left: 10, top: 10 }} />
+              <Search size={15} color="#64748b" style={{ position: 'absolute', left: 12, top: 11 }} />
               <input
                 type="text"
                 placeholder="Search categories..."
@@ -422,13 +427,14 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                 onChange={(e) => setCategorySearch(e.target.value)}
                 style={{
                   width: '100%',
-                  padding: '8px 12px 8px 32px',
-                  borderRadius: 8,
-                  border: '1px solid var(--border-subtle)',
-                  background: 'var(--bg-input)',
-                  color: '#f8fafc',
+                  padding: '9px 12px 9px 34px',
+                  borderRadius: 10,
+                  border: '1px solid #cbd5e1',
+                  background: '#ffffff',
+                  color: 'var(--text-primary)',
                   fontSize: '0.85rem',
                   outline: 'none',
+                  boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.04)',
                 }}
               />
             </div>
@@ -457,21 +463,24 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                       alignItems: 'center',
                       gap: 6,
                       padding: '6px 12px',
-                      borderRadius: 8,
+                      borderRadius: 9999,
                       border: isSelected
-                        ? '1px solid rgba(99, 102, 241, 0.6)'
+                        ? '1px solid #f59e0b'
                         : isCustom
-                        ? '1px dashed rgba(99, 102, 241, 0.4)'
+                        ? '1px dashed #d97706'
                         : '1px solid var(--border-subtle)',
-                      background: isSelected ? 'rgba(99, 102, 241, 0.2)' : 'rgba(15, 23, 42, 0.6)',
-                      color: isSelected ? '#e0e7ff' : isCustom ? '#c7d2fe' : '#94a3b8',
+                      background: isSelected
+                        ? 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)'
+                        : '#ffffff',
+                      color: isSelected ? '#0f172a' : isCustom ? '#b45309' : 'var(--text-secondary)',
                       fontSize: '0.8rem',
-                      fontWeight: isSelected ? 600 : 500,
+                      fontWeight: isSelected ? 700 : 500,
                       cursor: 'pointer',
+                      boxShadow: isSelected ? 'var(--shadow-pill)' : 'var(--shadow-sm)',
                       transition: 'all 0.15s ease',
                     }}
                   >
-                    {isSelected ? <Check size={13} color="#818cf8" /> : null}
+                    {isSelected ? <Check size={13} color="#0f172a" strokeWidth={3} /> : null}
                     {cat}
                     {isCustom && (
                       <span
@@ -481,7 +490,7 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                           marginLeft: 2,
                           display: 'flex',
                           alignItems: 'center',
-                          color: '#f87171',
+                          color: '#dc2626',
                           borderRadius: '50%',
                           padding: 2,
                         }}
@@ -498,12 +507,12 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
           {/* Location & Target Country */}
           <div className="glass-panel" style={{ padding: 24 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
-              <Globe size={18} color="#34d399" />
-              <h2 style={{ fontSize: '1rem', fontWeight: 700, color: '#f8fafc' }}>
+              <Globe size={18} color="#059669" />
+              <h2 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                 Location / Country
               </h2>
             </div>
-            <p style={{ fontSize: '0.8rem', color: '#94a3b8', marginBottom: 12 }}>
+            <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: 12 }}>
               The scraper queries primary IT tech hubs and business districts for the selected country.
             </p>
             <select
@@ -512,19 +521,20 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
               style={{
                 width: '100%',
                 padding: '10px 14px',
-                borderRadius: 8,
-                border: '1px solid var(--border-subtle)',
-                background: 'var(--bg-input)',
-                color: '#f8fafc',
+                borderRadius: 10,
+                border: '1px solid #cbd5e1',
+                background: '#ffffff',
+                color: 'var(--text-primary)',
                 fontSize: '0.9rem',
                 fontWeight: 600,
                 outline: 'none',
                 textTransform: 'capitalize',
                 cursor: 'pointer',
+                boxShadow: 'var(--shadow-sm)',
               }}
             >
               {supportedCountries.map((c) => (
-                <option key={c} value={c} style={{ background: '#0f172a', color: '#fff' }}>
+                <option key={c} value={c}>
                   {c.toUpperCase()}
                 </option>
               ))}
@@ -537,8 +547,8 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
           {/* Scrape Parameters Card */}
           <div className="glass-panel" style={{ padding: 24 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 18 }}>
-              <Sliders size={18} color="#a855f7" />
-              <h2 style={{ fontSize: '1rem', fontWeight: 700, color: '#f8fafc' }}>
+              <Sliders size={18} color="#d97706" />
+              <h2 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                 Search & Freshness Tuning
               </h2>
             </div>
@@ -547,10 +557,10 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
               {/* Target Jobs Per Category */}
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                  <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#e2e8f0' }}>
+                  <label style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
                     Target Jobs Per Category
                   </label>
-                  <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#818cf8' }}>
+                  <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#b45309' }}>
                     {jobsPerCategory} jobs
                   </span>
                 </div>
@@ -561,7 +571,7 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                   step={5}
                   value={jobsPerCategory}
                   onChange={(e) => setJobsPerCategory(Number(e.target.value))}
-                  style={{ width: '100%', accentColor: 'var(--primary)', cursor: 'pointer' }}
+                  style={{ width: '100%', accentColor: '#f59e0b', cursor: 'pointer' }}
                 />
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: '#64748b' }}>
                   <span>1 (Fast Test)</span>
@@ -574,10 +584,10 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
               {/* Lookback Freshness Window */}
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                  <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#e2e8f0' }}>
+                  <label style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
                     Lookback Freshness (hours)
                   </label>
-                  <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#34d399' }}>
+                  <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#059669' }}>
                     {hoursOld} hours {hoursOld >= 24 ? `(${Math.round(hoursOld / 24)}d)` : ''}
                   </span>
                 </div>
@@ -587,13 +597,14 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                   style={{
                     width: '100%',
                     padding: '8px 12px',
-                    borderRadius: 8,
-                    border: '1px solid var(--border-subtle)',
-                    background: 'var(--bg-input)',
-                    color: '#f8fafc',
+                    borderRadius: 10,
+                    border: '1px solid #cbd5e1',
+                    background: '#ffffff',
+                    color: 'var(--text-primary)',
                     fontSize: '0.85rem',
                     outline: 'none',
                     cursor: 'pointer',
+                    boxShadow: 'var(--shadow-sm)',
                   }}
                 >
                   <option value={12}>Last 12 hours</option>
@@ -608,10 +619,10 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
               {/* Max Searches per platform */}
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                  <label style={{ fontSize: '0.85rem', fontWeight: 600, color: '#e2e8f0' }}>
+                  <label style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
                     Max Searches Per Platform
                   </label>
-                  <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#f59e0b' }}>
+                  <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#b45309' }}>
                     {maxSearches} calls cap
                   </span>
                 </div>
@@ -624,12 +635,13 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                   style={{
                     width: '100%',
                     padding: '8px 12px',
-                    borderRadius: 8,
-                    border: '1px solid var(--border-subtle)',
-                    background: 'var(--bg-input)',
-                    color: '#f8fafc',
+                    borderRadius: 10,
+                    border: '1px solid #cbd5e1',
+                    background: '#ffffff',
+                    color: 'var(--text-primary)',
                     fontSize: '0.85rem',
                     outline: 'none',
+                    boxShadow: 'var(--shadow-sm)',
                   }}
                 />
               </div>
@@ -641,13 +653,13 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                     type="checkbox"
                     checked={includeJobLink}
                     onChange={(e) => setIncludeJobLink(e.target.checked)}
-                    style={{ width: 16, height: 16, accentColor: 'var(--primary)', cursor: 'pointer' }}
+                    style={{ width: 16, height: 16, accentColor: '#f59e0b', cursor: 'pointer' }}
                   />
                   <div>
-                    <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#f8fafc' }}>
+                    <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                       Include Direct Job Link (25 columns)
                     </span>
-                    <p style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+                    <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
                       Appends original job posting URL as the 25th CSV column.
                     </p>
                   </div>
@@ -658,13 +670,13 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                     type="checkbox"
                     checked={sapTitleOnly}
                     onChange={(e) => setSapTitleOnly(e.target.checked)}
-                    style={{ width: 16, height: 16, accentColor: 'var(--primary)', cursor: 'pointer' }}
+                    style={{ width: 16, height: 16, accentColor: '#f59e0b', cursor: 'pointer' }}
                   />
                   <div>
-                    <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#f8fafc' }}>
+                    <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                       SAP Title Filter Only
                     </span>
-                    <p style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+                    <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
                       Filters out any postings whose title does not explicitly mention SAP.
                     </p>
                   </div>
@@ -676,10 +688,10 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
           {/* Platforms Selection Card */}
           <div className="glass-panel" style={{ padding: 24 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-              <h2 style={{ fontSize: '1rem', fontWeight: 700, color: '#f8fafc' }}>
+              <h2 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                 Job Board Platforms
               </h2>
-              <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
                 {selectedSites.length} of {ALL_SITES.length} active
               </span>
             </div>
@@ -696,24 +708,25 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                       display: 'flex',
                       alignItems: 'center',
                       gap: 8,
-                      padding: '8px 12px',
-                      borderRadius: 8,
+                      padding: '10px 12px',
+                      borderRadius: 12,
                       border: isChecked
-                        ? `1px solid ${site.color}88`
+                        ? `1px solid ${site.color}`
                         : '1px solid var(--border-subtle)',
-                      background: isChecked ? `${site.color}18` : 'rgba(15, 23, 42, 0.4)',
-                      color: isChecked ? '#fff' : '#94a3b8',
+                      background: isChecked ? `${site.color}15` : '#ffffff',
+                      color: isChecked ? 'var(--text-primary)' : 'var(--text-secondary)',
                       fontSize: '0.85rem',
-                      fontWeight: 600,
+                      fontWeight: 700,
                       cursor: 'pointer',
                       textAlign: 'left',
+                      boxShadow: isChecked ? 'var(--shadow-sm)' : 'none',
                       transition: 'all 0.15s ease',
                     }}
                   >
                     {isChecked ? (
                       <CheckSquare size={16} color={site.color} />
                     ) : (
-                      <Square size={16} color="#475569" />
+                      <Square size={16} color="#94a3b8" />
                     )}
                     {site.label}
                   </button>
@@ -728,21 +741,22 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
       <div
         className="glass-panel"
         style={{
-          padding: '16px 24px',
+          padding: '18px 26px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           flexWrap: 'wrap',
           gap: 16,
-          border: '1px solid rgba(99, 102, 241, 0.4)',
-          background: 'linear-gradient(90deg, rgba(99, 102, 241, 0.1) 0%, rgba(168, 85, 247, 0.1) 100%)',
+          border: '1px solid rgba(245, 158, 11, 0.4)',
+          background: 'linear-gradient(90deg, rgba(251, 191, 36, 0.12) 0%, rgba(245, 158, 11, 0.08) 100%)',
+          borderRadius: 20,
         }}
       >
         <div>
-          <div style={{ fontWeight: 700, fontSize: '1rem', color: '#f8fafc' }}>
+          <div style={{ fontWeight: 800, fontSize: '1.05rem', color: 'var(--text-primary)' }}>
             Ready to initiate job scrape
           </div>
-          <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
+          <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', fontWeight: 500 }}>
             Will query {selectedSites.length} platforms across {selectedCategories.length} categories in {location.toUpperCase()}.
           </div>
         </div>
@@ -755,17 +769,17 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
             alignItems: 'center',
             gap: 10,
             padding: '12px 28px',
-            borderRadius: 10,
+            borderRadius: 9999,
             border: 'none',
             background: isSubmitting
-              ? '#475569'
-              : 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
-            color: '#fff',
-            fontWeight: 700,
+              ? '#cbd5e1'
+              : 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)',
+            color: '#0f172a',
+            fontWeight: 800,
             fontSize: '0.95rem',
             cursor: isSubmitting ? 'not-allowed' : 'pointer',
-            boxShadow: '0 4px 16px rgba(99, 102, 241, 0.4)',
-            transition: 'all 0.15s ease',
+            boxShadow: 'var(--shadow-pill)',
+            transition: 'all 0.18s ease',
           }}
         >
           {isSubmitting ? (
@@ -775,7 +789,7 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
                   width: 16,
                   height: 16,
                   borderRadius: '50%',
-                  border: '2px solid #fff',
+                  border: '2px solid #0f172a',
                   borderTopColor: 'transparent',
                   animation: 'spin 1s linear infinite',
                 }}
@@ -784,7 +798,7 @@ export const ScrapeForm: React.FC<ScrapeFormProps> = ({
             </>
           ) : (
             <>
-              <Play size={18} fill="#fff" />
+              <Play size={18} fill="#0f172a" color="#0f172a" />
               Start Scrape Task
             </>
           )}

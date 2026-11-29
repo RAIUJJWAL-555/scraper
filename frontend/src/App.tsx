@@ -203,7 +203,14 @@ export const AppContent: React.FC = () => {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', position: 'relative' }}>
+      {/* Decorative Side Silhouette Image (like the reference design) */}
+      <img
+        src="./side.webp"
+        alt="Artistic Silhouette"
+        className="ambient-side-image"
+      />
+
       <Navbar
         health={health}
         healthLoading={healthLoading}
@@ -214,24 +221,90 @@ export const AppContent: React.FC = () => {
       />
 
       {/* Main Content Area */}
-      <main style={{ flex: 1, maxWidth: 1280, width: '100%', margin: '0 auto', padding: '0 20px 48px' }}>
+      <main style={{ flex: 1, maxWidth: 1280, width: '100%', margin: '0 auto', padding: '0 20px 48px', position: 'relative', zIndex: 1 }}>
+        {/* Centerpiece Bat Emblem & Hero Header */}
+        <div
+          style={{
+            textAlign: 'center',
+            margin: '8px auto 28px',
+            maxWidth: 620,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            position: 'relative',
+          }}
+        >
+          {/* Bat Logo placed into center */}
+          <img
+            src="./center.png"
+            alt="Center Emblem"
+            className="ambient-center-bat"
+          />
+
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+              padding: '4px 14px',
+              borderRadius: 9999,
+              background: 'rgba(251, 191, 36, 0.15)',
+              border: '1px solid rgba(245, 158, 11, 0.3)',
+              color: '#b45309',
+              fontSize: '0.75rem',
+              fontWeight: 700,
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+              marginBottom: 10,
+              boxShadow: 'var(--shadow-sm)',
+            }}
+          >
+            ⚡ Autonomous Talent Harvester
+          </div>
+
+          <h2
+            style={{
+              fontSize: '1.75rem',
+              fontWeight: 800,
+              color: 'var(--text-primary)',
+              letterSpacing: '-0.03em',
+              marginBottom: 6,
+              lineHeight: 1.25,
+            }}
+          >
+            Executive Job Search Intelligence
+          </h2>
+
+          <p
+            style={{
+              fontSize: '0.88rem',
+              color: 'var(--text-secondary)',
+              lineHeight: 1.5,
+              fontWeight: 500,
+            }}
+          >
+            High-concurrency scraping across LinkedIn, Indeed, Naukri, Glassdoor, Google & ZipRecruiter with real-time analytics.
+          </p>
+        </div>
+
         {/* Recent Scrapes History Bar */}
         {recentScrapes.length > 0 && (
           <div
             className="glass-panel"
             style={{
-              padding: '10px 16px',
-              marginBottom: 20,
+              padding: '12px 18px',
+              marginBottom: 24,
               display: 'flex',
               alignItems: 'center',
               gap: 12,
               overflowX: 'auto',
               fontSize: '0.8rem',
+              borderRadius: 18,
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#94a3b8', whiteSpace: 'nowrap' }}>
-              <History size={14} />
-              <span style={{ fontWeight: 600 }}>Recent Scrapes:</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
+              <History size={15} color="#d97706" />
+              <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>Recent Searches:</span>
             </div>
 
             <div style={{ display: 'flex', gap: 8, flex: 1, overflowX: 'auto', padding: '2px 0' }}>
@@ -243,22 +316,24 @@ export const AppContent: React.FC = () => {
                     type="button"
                     onClick={() => handleSelectRecentScrape(item.scrape_id)}
                     style={{
-                      padding: '4px 10px',
-                      borderRadius: 6,
-                      border: isSelected ? '1px solid rgba(99, 102, 241, 0.6)' : '1px solid var(--border-subtle)',
-                      background: isSelected ? 'rgba(99, 102, 241, 0.2)' : 'rgba(255, 255, 255, 0.04)',
-                      color: isSelected ? '#a5b4fc' : '#cbd5e1',
+                      padding: '5px 12px',
+                      borderRadius: 9999,
+                      border: isSelected ? '1px solid #f59e0b' : '1px solid var(--border-subtle)',
+                      background: isSelected ? 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)' : '#ffffff',
+                      color: isSelected ? '#0f172a' : 'var(--text-secondary)',
                       cursor: 'pointer',
                       whiteSpace: 'nowrap',
                       display: 'flex',
                       alignItems: 'center',
                       gap: 6,
                       fontSize: '0.75rem',
-                      fontWeight: isSelected ? 600 : 500,
+                      fontWeight: isSelected ? 700 : 500,
+                      boxShadow: isSelected ? 'var(--shadow-pill)' : 'var(--shadow-sm)',
+                      transition: 'all 0.15s ease',
                     }}
                   >
                     <span>{item.categories.slice(0, 2).join(', ')}{item.categories.length > 2 ? ` +${item.categories.length - 2}` : ''}</span>
-                    <span style={{ color: '#64748b' }}>({item.location.toUpperCase()})</span>
+                    <span style={{ color: isSelected ? '#78350f' : '#64748b', fontWeight: 600 }}>({item.location.toUpperCase()})</span>
                   </button>
                 );
               })}
@@ -267,18 +342,20 @@ export const AppContent: React.FC = () => {
             <button
               type="button"
               onClick={handleClearHistory}
-              title="Clear scrape history"
+              title="Clear search history"
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: '#64748b',
+                color: 'var(--text-muted)',
                 cursor: 'pointer',
-                padding: '4px',
+                padding: '6px',
+                borderRadius: 8,
                 display: 'flex',
                 alignItems: 'center',
+                transition: 'color 0.15s ease',
               }}
             >
-              <Trash2 size={13} />
+              <Trash2 size={14} />
             </button>
           </div>
         )}
@@ -316,17 +393,29 @@ export const AppContent: React.FC = () => {
         )}
       </main>
 
-      {/* Footer */}
+      {/* Luxury Footer with Foot Emblem */}
       <footer
         style={{
           borderTop: '1px solid var(--border-subtle)',
-          padding: '20px',
+          padding: '28px 20px',
           textAlign: 'center',
-          fontSize: '0.8rem',
-          color: '#64748b',
+          background: 'rgba(255, 255, 255, 0.7)',
+          backdropFilter: 'blur(12px)',
+          position: 'relative',
+          zIndex: 1,
         }}
       >
-        JobSpy Scraper Hub • FastAPI Background Worker Engine • Multi-platform search across LinkedIn, Indeed, Naukri, Glassdoor, Google, HelloWork, ZipRecruiter
+        <img
+          src="./foot.webp"
+          alt="Brand Footer Emblem"
+          className="footer-emblem"
+        />
+        <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 4 }}>
+          JobSpy Scraper Hub • FastAPI Background Worker Engine
+        </div>
+        <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+          Concurrent search across LinkedIn, Indeed, Naukri, Glassdoor, Google Jobs, HelloWork & ZipRecruiter
+        </div>
       </footer>
     </div>
   );
