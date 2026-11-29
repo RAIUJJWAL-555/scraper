@@ -78,11 +78,11 @@ export const JobResultsView: React.FC<JobResultsViewProps> = ({
   if (!scrape) {
     return (
       <div className="glass-panel" style={{ padding: 48, textAlign: 'center' }}>
-        <FileSpreadsheet size={40} color="#64748b" style={{ margin: '0 auto 16px' }} />
-        <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#f8fafc', marginBottom: 8 }}>
+        <FileSpreadsheet size={40} color="#f59e0b" style={{ margin: '0 auto 16px' }} />
+        <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: 8 }}>
           No Completed Scrape Selected
         </h3>
-        <p style={{ fontSize: '0.85rem', color: '#94a3b8' }}>
+        <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
           Select or complete a scrape to inspect records and download the CSV dataset.
         </p>
       </div>
@@ -95,11 +95,11 @@ export const JobResultsView: React.FC<JobResultsViewProps> = ({
   if (!isCompleted) {
     return (
       <div className="glass-panel" style={{ padding: 48, textAlign: 'center' }}>
-        <RefreshCw size={36} color="#818cf8" className="animate-spin" style={{ margin: '0 auto 16px' }} />
-        <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#f8fafc', marginBottom: 8 }}>
+        <RefreshCw size={36} color="#d97706" className="animate-spin" style={{ margin: '0 auto 16px' }} />
+        <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: 8 }}>
           Scrape In Progress ({scrape.status.toUpperCase()})
         </h3>
-        <p style={{ fontSize: '0.85rem', color: '#94a3b8', maxWidth: 480, margin: '0 auto' }}>
+        <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', maxWidth: 480, margin: '0 auto' }}>
           {scrape.progress_info || 'The scraping worker is currently querying job boards. Results and CSV exports will be ready once completed.'}
         </p>
       </div>
@@ -112,13 +112,13 @@ export const JobResultsView: React.FC<JobResultsViewProps> = ({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       {/* Top Controls: CSV Export & Filters */}
-      <div className="glass-panel" style={{ padding: 20 }}>
+      <div className="glass-panel" style={{ padding: 22 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
           <div>
-            <h2 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#f8fafc', marginBottom: 4 }}>
+            <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: 4 }}>
               Job Dataset ({data?.total ?? scrape.total_jobs} total records)
             </h2>
-            <div style={{ fontSize: '0.8rem', color: '#94a3b8', display: 'flex', gap: 12 }}>
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'flex', gap: 12, fontWeight: 500 }}>
               <span>Output schema: {columnCount} columns</span>
               <span>•</span>
               <span>{hasJobLink ? 'Job link column included' : 'Standard 24-column template'}</span>
@@ -133,15 +133,15 @@ export const JobResultsView: React.FC<JobResultsViewProps> = ({
               display: 'flex',
               alignItems: 'center',
               gap: 8,
-              padding: '10px 20px',
-              borderRadius: 8,
+              padding: '11px 24px',
+              borderRadius: 9999,
               border: 'none',
               background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-              color: '#fff',
-              fontWeight: 700,
-              fontSize: '0.85rem',
+              color: '#ffffff',
+              fontWeight: 800,
+              fontSize: '0.88rem',
               cursor: isDownloading ? 'wait' : 'pointer',
-              boxShadow: '0 4px 14px rgba(16, 185, 129, 0.4)',
+              boxShadow: '0 4px 14px rgba(16, 185, 129, 0.35)',
               transition: 'all 0.15s ease',
             }}
           >
@@ -163,11 +163,12 @@ export const JobResultsView: React.FC<JobResultsViewProps> = ({
           <div
             style={{
               marginTop: 12,
-              padding: '8px 14px',
-              borderRadius: 6,
-              background: 'rgba(239, 68, 68, 0.15)',
-              color: '#f87171',
+              padding: '10px 14px',
+              borderRadius: 8,
+              background: 'rgba(239, 68, 68, 0.1)',
+              color: '#b91c1c',
               fontSize: '0.8rem',
+              fontWeight: 600,
             }}
           >
             {downloadError}
@@ -189,7 +190,7 @@ export const JobResultsView: React.FC<JobResultsViewProps> = ({
         >
           {/* Keyword Search */}
           <div style={{ position: 'relative', flex: '1 1 240px' }}>
-            <Search size={14} color="#64748b" style={{ position: 'absolute', left: 10, top: 10 }} />
+            <Search size={14} color="#64748b" style={{ position: 'absolute', left: 12, top: 11 }} />
             <input
               type="text"
               placeholder="Search title, company, skills, or description..."
@@ -200,20 +201,21 @@ export const JobResultsView: React.FC<JobResultsViewProps> = ({
               }}
               style={{
                 width: '100%',
-                padding: '8px 12px 8px 32px',
-                borderRadius: 8,
-                border: '1px solid var(--border-subtle)',
-                background: 'var(--bg-input)',
-                color: '#f8fafc',
+                padding: '9px 12px 9px 34px',
+                borderRadius: 10,
+                border: '1px solid #cbd5e1',
+                background: '#ffffff',
+                color: 'var(--text-primary)',
                 fontSize: '0.85rem',
                 outline: 'none',
+                boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.04)',
               }}
             />
           </div>
 
           {/* Module Filter */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Filter size={14} color="#94a3b8" />
+            <Filter size={14} color="var(--text-secondary)" />
             <select
               value={selectedModule}
               onChange={(e) => {
@@ -221,14 +223,15 @@ export const JobResultsView: React.FC<JobResultsViewProps> = ({
                 setPage(1);
               }}
               style={{
-                padding: '8px 12px',
-                borderRadius: 8,
-                border: '1px solid var(--border-subtle)',
-                background: 'var(--bg-input)',
-                color: '#f8fafc',
+                padding: '9px 12px',
+                borderRadius: 10,
+                border: '1px solid #cbd5e1',
+                background: '#ffffff',
+                color: 'var(--text-primary)',
                 fontSize: '0.85rem',
                 outline: 'none',
                 cursor: 'pointer',
+                boxShadow: 'var(--shadow-sm)',
               }}
             >
               <option value="">All Categories ({scrape.categories.length})</option>
@@ -244,14 +247,15 @@ export const JobResultsView: React.FC<JobResultsViewProps> = ({
           <button
             type="submit"
             style={{
-              padding: '8px 16px',
-              borderRadius: 8,
+              padding: '9px 18px',
+              borderRadius: 10,
               border: 'none',
-              background: 'var(--primary)',
-              color: '#fff',
+              background: 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)',
+              color: '#0f172a',
               fontSize: '0.85rem',
-              fontWeight: 600,
+              fontWeight: 700,
               cursor: 'pointer',
+              boxShadow: 'var(--shadow-pill)',
             }}
           >
             Filter
@@ -259,7 +263,7 @@ export const JobResultsView: React.FC<JobResultsViewProps> = ({
 
           {/* Page Size */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginLeft: 'auto' }}>
-            <span style={{ fontSize: '0.75rem', color: '#64748b' }}>Per page:</span>
+            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', fontWeight: 600 }}>Per page:</span>
             <select
               value={pageSize}
               onChange={(e) => {
@@ -267,11 +271,11 @@ export const JobResultsView: React.FC<JobResultsViewProps> = ({
                 setPage(1);
               }}
               style={{
-                padding: '4px 8px',
-                borderRadius: 6,
-                border: '1px solid var(--border-subtle)',
-                background: 'var(--bg-input)',
-                color: '#f8fafc',
+                padding: '6px 10px',
+                borderRadius: 8,
+                border: '1px solid #cbd5e1',
+                background: '#ffffff',
+                color: 'var(--text-primary)',
                 fontSize: '0.8rem',
                 outline: 'none',
               }}
@@ -286,7 +290,7 @@ export const JobResultsView: React.FC<JobResultsViewProps> = ({
 
       {/* Error state */}
       {error && (
-        <div className="glass-panel" style={{ padding: 16, background: 'rgba(239, 68, 68, 0.15)', color: '#f87171' }}>
+        <div className="glass-panel" style={{ padding: 16, background: 'rgba(239, 68, 68, 0.1)', color: '#b91c1c', fontWeight: 600 }}>
           {error}
         </div>
       )}
@@ -294,25 +298,25 @@ export const JobResultsView: React.FC<JobResultsViewProps> = ({
       {/* Jobs Table */}
       <div className="glass-panel" style={{ overflow: 'hidden' }}>
         {loading ? (
-          <div style={{ padding: 48, textAlign: 'center', color: '#94a3b8' }}>
-            <RefreshCw size={24} className="animate-spin" style={{ margin: '0 auto 12px' }} />
+          <div style={{ padding: 48, textAlign: 'center', color: 'var(--text-secondary)' }}>
+            <RefreshCw size={24} className="animate-spin" style={{ margin: '0 auto 12px', color: '#f59e0b' }} />
             <div>Loading job listings...</div>
           </div>
         ) : !data || data.jobs.length === 0 ? (
-          <div style={{ padding: 48, textAlign: 'center', color: '#64748b' }}>
+          <div style={{ padding: 48, textAlign: 'center', color: 'var(--text-muted)' }}>
             No jobs found matching your filter criteria.
           </div>
         ) : (
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
               <thead>
-                <tr style={{ background: 'rgba(15, 23, 42, 0.8)', borderBottom: '1px solid var(--border-subtle)', color: '#94a3b8' }}>
-                  <th style={{ padding: '12px 16px', fontWeight: 600 }}>Title & Company</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 600 }}>Module</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 600 }}>Location</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 600 }}>Experience</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 600 }}>Skills</th>
-                  <th style={{ padding: '12px 16px', fontWeight: 600, textAlign: 'right' }}>Actions</th>
+                <tr style={{ background: '#f8fafc', borderBottom: '1px solid var(--border-subtle)', color: 'var(--text-secondary)' }}>
+                  <th style={{ padding: '14px 18px', fontWeight: 700 }}>Title & Company</th>
+                  <th style={{ padding: '14px 18px', fontWeight: 700 }}>Module</th>
+                  <th style={{ padding: '14px 18px', fontWeight: 700 }}>Location</th>
+                  <th style={{ padding: '14px 18px', fontWeight: 700 }}>Experience</th>
+                  <th style={{ padding: '14px 18px', fontWeight: 700 }}>Skills</th>
+                  <th style={{ padding: '14px 18px', fontWeight: 700, textAlign: 'right' }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -320,63 +324,65 @@ export const JobResultsView: React.FC<JobResultsViewProps> = ({
                   <tr
                     key={job.id ? String(job.id) : idx}
                     style={{
-                      borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
+                      borderBottom: '1px solid var(--border-subtle)',
                       transition: 'background 0.15s ease',
                       cursor: 'pointer',
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.03)')}
+                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'rgba(251, 191, 36, 0.06)')}
                     onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                     onClick={() => setSelectedJob(job)}
                   >
-                    <td style={{ padding: '12px 16px' }}>
-                      <div style={{ fontWeight: 600, color: '#f8fafc', marginBottom: 2 }}>
+                    <td style={{ padding: '14px 18px' }}>
+                      <div style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: 2 }}>
                         {job.job_title || 'Untitled Job'}
                       </div>
-                      <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
+                      <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 500 }}>
                         {job.company_name || 'Confidential'}
                       </div>
                     </td>
-                    <td style={{ padding: '12px 16px' }}>
+                    <td style={{ padding: '14px 18px' }}>
                       <span
                         style={{
                           fontSize: '0.75rem',
-                          padding: '2px 8px',
-                          borderRadius: 6,
-                          background: 'rgba(99, 102, 241, 0.15)',
-                          color: '#a5b4fc',
-                          border: '1px solid rgba(99, 102, 241, 0.3)',
+                          padding: '3px 10px',
+                          borderRadius: 9999,
+                          background: 'rgba(245, 158, 11, 0.12)',
+                          color: '#b45309',
+                          border: '1px solid rgba(245, 158, 11, 0.3)',
                           whiteSpace: 'nowrap',
+                          fontWeight: 700,
                         }}
                       >
                         {job.module || 'General'}
                       </span>
                     </td>
-                    <td style={{ padding: '12px 16px', color: '#cbd5e1' }}>
+                    <td style={{ padding: '14px 18px', color: 'var(--text-secondary)' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                         <MapPin size={13} color="#64748b" />
                         <span>{normalizeLocation(job.company_location || job.city) || 'Not specified'}</span>
                       </div>
                     </td>
-                    <td style={{ padding: '12px 16px' }}>
+                    <td style={{ padding: '14px 18px' }}>
                       <span
                         style={{
                           fontSize: '0.75rem',
-                          padding: '2px 8px',
-                          borderRadius: 6,
+                          padding: '3px 10px',
+                          borderRadius: 9999,
                           background: 'rgba(16, 185, 129, 0.12)',
-                          color: '#34d399',
+                          color: '#047857',
                           whiteSpace: 'nowrap',
+                          fontWeight: 700,
                         }}
                       >
                         {job.exp || '0-3 years'}
                       </span>
                     </td>
-                    <td style={{ padding: '12px 16px', maxWidth: 260 }}>
-                      <div style={{ fontSize: '0.75rem', color: '#94a3b8', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <td style={{ padding: '14px 18px', maxWidth: 260 }}>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {job.skills || '—'}
                       </div>
                     </td>
-                    <td style={{ padding: '12px 16px', textAlign: 'right' }}>
+                    <td style={{ padding: '14px 18px', textAlign: 'right' }}>
                       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }} onClick={(e) => e.stopPropagation()}>
                         {job.job_link && (
                           <a
@@ -385,13 +391,13 @@ export const JobResultsView: React.FC<JobResultsViewProps> = ({
                             rel="noopener noreferrer"
                             title="Open original job posting URL"
                             style={{
-                              padding: '6px 10px',
-                              borderRadius: 6,
-                              background: 'rgba(99, 102, 241, 0.15)',
-                              color: '#818cf8',
+                              padding: '6px 12px',
+                              borderRadius: 8,
+                              background: 'rgba(245, 158, 11, 0.12)',
+                              color: '#b45309',
                               textDecoration: 'none',
                               fontSize: '0.75rem',
-                              fontWeight: 600,
+                              fontWeight: 700,
                               display: 'inline-flex',
                               alignItems: 'center',
                               gap: 4,
@@ -405,16 +411,18 @@ export const JobResultsView: React.FC<JobResultsViewProps> = ({
                           type="button"
                           onClick={() => setSelectedJob(job)}
                           style={{
-                            padding: '6px 10px',
-                            borderRadius: 6,
-                            background: 'rgba(255, 255, 255, 0.05)',
+                            padding: '6px 12px',
+                            borderRadius: 8,
+                            background: '#ffffff',
                             border: '1px solid var(--border-subtle)',
-                            color: '#e2e8f0',
+                            color: 'var(--text-primary)',
                             fontSize: '0.75rem',
+                            fontWeight: 600,
                             cursor: 'pointer',
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: 4,
+                            boxShadow: 'var(--shadow-sm)',
                           }}
                         >
                           <Eye size={12} />
@@ -433,16 +441,16 @@ export const JobResultsView: React.FC<JobResultsViewProps> = ({
         {data && data.total_pages > 1 && (
           <div
             style={{
-              padding: '12px 20px',
+              padding: '14px 22px',
               borderTop: '1px solid var(--border-subtle)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               fontSize: '0.8rem',
-              color: '#94a3b8',
+              color: 'var(--text-secondary)',
             }}
           >
-            <div>
+            <div style={{ fontWeight: 500 }}>
               Showing page {data.page} of {data.total_pages} ({data.total} records)
             </div>
 
@@ -452,15 +460,17 @@ export const JobResultsView: React.FC<JobResultsViewProps> = ({
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={data.page <= 1}
                 style={{
-                  padding: '6px 12px',
-                  borderRadius: 6,
+                  padding: '6px 14px',
+                  borderRadius: 8,
                   border: '1px solid var(--border-subtle)',
-                  background: data.page <= 1 ? 'transparent' : 'rgba(255,255,255,0.05)',
-                  color: data.page <= 1 ? '#475569' : '#f8fafc',
+                  background: data.page <= 1 ? 'transparent' : '#ffffff',
+                  color: data.page <= 1 ? '#94a3b8' : 'var(--text-primary)',
                   cursor: data.page <= 1 ? 'not-allowed' : 'pointer',
                   display: 'flex',
                   alignItems: 'center',
                   gap: 4,
+                  fontWeight: 600,
+                  boxShadow: data.page <= 1 ? 'none' : 'var(--shadow-sm)',
                 }}
               >
                 <ChevronLeft size={14} /> Previous
@@ -470,15 +480,17 @@ export const JobResultsView: React.FC<JobResultsViewProps> = ({
                 onClick={() => setPage((p) => Math.min(data.total_pages, p + 1))}
                 disabled={data.page >= data.total_pages}
                 style={{
-                  padding: '6px 12px',
-                  borderRadius: 6,
+                  padding: '6px 14px',
+                  borderRadius: 8,
                   border: '1px solid var(--border-subtle)',
-                  background: data.page >= data.total_pages ? 'transparent' : 'rgba(255,255,255,0.05)',
-                  color: data.page >= data.total_pages ? '#475569' : '#f8fafc',
+                  background: data.page >= data.total_pages ? 'transparent' : '#ffffff',
+                  color: data.page >= data.total_pages ? '#94a3b8' : 'var(--text-primary)',
                   cursor: data.page >= data.total_pages ? 'not-allowed' : 'pointer',
                   display: 'flex',
                   alignItems: 'center',
                   gap: 4,
+                  fontWeight: 600,
+                  boxShadow: data.page >= data.total_pages ? 'none' : 'var(--shadow-sm)',
                 }}
               >
                 Next <ChevronRight size={14} />
@@ -494,7 +506,7 @@ export const JobResultsView: React.FC<JobResultsViewProps> = ({
           style={{
             position: 'fixed',
             inset: 0,
-            background: 'rgba(0, 0, 0, 0.75)',
+            background: 'rgba(15, 23, 42, 0.65)',
             backdropFilter: 'blur(8px)',
             display: 'flex',
             alignItems: 'center',
@@ -511,9 +523,11 @@ export const JobResultsView: React.FC<JobResultsViewProps> = ({
               maxWidth: 720,
               maxHeight: '85vh',
               overflowY: 'auto',
-              padding: 28,
-              background: '#0d1322',
+              padding: 32,
+              background: '#ffffff',
               position: 'relative',
+              borderRadius: 24,
+              boxShadow: '0 25px 50px -12px rgba(15, 23, 42, 0.25)',
             }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -524,32 +538,39 @@ export const JobResultsView: React.FC<JobResultsViewProps> = ({
                 position: 'absolute',
                 top: 20,
                 right: 20,
-                background: 'transparent',
+                background: '#f1f5f9',
                 border: 'none',
-                color: '#94a3b8',
+                borderRadius: '50%',
+                width: 32,
+                height: 32,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: 'var(--text-secondary)',
                 cursor: 'pointer',
               }}
             >
-              <X size={20} />
+              <X size={18} />
             </button>
 
             <div style={{ marginBottom: 20 }}>
               <span
                 style={{
                   fontSize: '0.75rem',
-                  padding: '3px 8px',
-                  borderRadius: 6,
-                  background: 'rgba(99, 102, 241, 0.2)',
-                  color: '#a5b4fc',
-                  fontWeight: 600,
+                  padding: '4px 10px',
+                  borderRadius: 9999,
+                  background: 'rgba(245, 158, 11, 0.15)',
+                  color: '#b45309',
+                  fontWeight: 700,
+                  border: '1px solid rgba(245, 158, 11, 0.3)',
                 }}
               >
                 {selectedJob.module || 'Category'}
               </span>
-              <h2 style={{ fontSize: '1.3rem', fontWeight: 700, color: '#f8fafc', marginTop: 8 }}>
+              <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-primary)', marginTop: 10 }}>
                 {selectedJob.job_title}
               </h2>
-              <div style={{ fontSize: '0.95rem', color: '#94a3b8', marginTop: 4 }}>
+              <div style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', marginTop: 4, fontWeight: 500 }}>
                 {selectedJob.company_name} • {normalizeLocation(selectedJob.company_location || selectedJob.city) || 'Not specified'}
               </div>
             </div>
@@ -560,34 +581,35 @@ export const JobResultsView: React.FC<JobResultsViewProps> = ({
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
                 gap: 12,
-                padding: '12px 16px',
-                borderRadius: 8,
-                background: 'rgba(255, 255, 255, 0.03)',
+                padding: '14px 18px',
+                borderRadius: 14,
+                background: '#f8fafc',
+                border: '1px solid var(--border-subtle)',
                 marginBottom: 20,
-                fontSize: '0.8rem',
+                fontSize: '0.82rem',
               }}
             >
               <div>
-                <span style={{ color: '#64748b' }}>Experience: </span>
-                <span style={{ color: '#34d399', fontWeight: 600 }}>{selectedJob.exp || '0-3 years'}</span>
+                <span style={{ color: 'var(--text-muted)' }}>Experience: </span>
+                <span style={{ color: '#059669', fontWeight: 700 }}>{selectedJob.exp || '0-3 years'}</span>
               </div>
               <div>
-                <span style={{ color: '#64748b' }}>Salary: </span>
-                <span style={{ color: '#e2e8f0' }}>{selectedJob.salary || 'Not disclosed'}</span>
+                <span style={{ color: 'var(--text-muted)' }}>Salary: </span>
+                <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{selectedJob.salary || 'Not disclosed'}</span>
               </div>
               <div>
-                <span style={{ color: '#64748b' }}>Vacancy: </span>
-                <span style={{ color: '#e2e8f0' }}>{selectedJob.vacancy || '1'}</span>
+                <span style={{ color: 'var(--text-muted)' }}>Vacancy: </span>
+                <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{selectedJob.vacancy || '1'}</span>
               </div>
               <div>
-                <span style={{ color: '#64748b' }}>Added: </span>
-                <span style={{ color: '#e2e8f0' }}>{selectedJob.added_on}</span>
+                <span style={{ color: 'var(--text-muted)' }}>Added: </span>
+                <span style={{ color: 'var(--text-secondary)' }}>{selectedJob.added_on}</span>
               </div>
             </div>
 
             {selectedJob.skills && (
               <div style={{ marginBottom: 20 }}>
-                <div style={{ fontSize: '0.8rem', fontWeight: 600, color: '#94a3b8', marginBottom: 6 }}>
+                <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: 8 }}>
                   Extracted Skills
                 </div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -596,10 +618,12 @@ export const JobResultsView: React.FC<JobResultsViewProps> = ({
                       key={idx}
                       style={{
                         fontSize: '0.75rem',
-                        padding: '2px 8px',
-                        borderRadius: 4,
-                        background: 'rgba(255, 255, 255, 0.06)',
-                        color: '#cbd5e1',
+                        padding: '4px 10px',
+                        borderRadius: 9999,
+                        background: '#f1f5f9',
+                        color: 'var(--text-secondary)',
+                        fontWeight: 600,
+                        border: '1px solid var(--border-subtle)',
                       }}
                     >
                       {s.trim()}
@@ -611,17 +635,18 @@ export const JobResultsView: React.FC<JobResultsViewProps> = ({
 
             {/* Job Description */}
             <div style={{ marginBottom: 20 }}>
-              <div style={{ fontSize: '0.8rem', fontWeight: 600, color: '#94a3b8', marginBottom: 6 }}>
+              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: 8 }}>
                 Job Description (JD)
               </div>
               <div
                 style={{
                   fontSize: '0.85rem',
                   lineHeight: 1.6,
-                  color: '#cbd5e1',
-                  background: 'rgba(0, 0, 0, 0.3)',
+                  color: 'var(--text-secondary)',
+                  background: '#f8fafc',
+                  border: '1px solid var(--border-subtle)',
                   padding: 16,
-                  borderRadius: 8,
+                  borderRadius: 12,
                   whiteSpace: 'pre-wrap',
                   maxHeight: 250,
                   overflowY: 'auto',
@@ -641,13 +666,14 @@ export const JobResultsView: React.FC<JobResultsViewProps> = ({
                     display: 'flex',
                     alignItems: 'center',
                     gap: 6,
-                    padding: '8px 16px',
-                    borderRadius: 8,
-                    background: 'var(--primary)',
-                    color: '#fff',
+                    padding: '10px 20px',
+                    borderRadius: 9999,
+                    background: 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)',
+                    color: '#0f172a',
                     textDecoration: 'none',
-                    fontWeight: 600,
+                    fontWeight: 800,
                     fontSize: '0.85rem',
+                    boxShadow: 'var(--shadow-pill)',
                   }}
                 >
                   <ExternalLink size={14} />
