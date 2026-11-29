@@ -311,6 +311,23 @@ class TestPureHelpers(unittest.TestCase):
     def test_clean_description_strips_markdown(self):
         from jobspy_skills_based_module_filter_country_strict_fixed import clean_description
         self.assertEqual(clean_description("**bold** and __underline__"), "bold and underline")
+        raw_escaped = r"Consultant\-L2 with Incident \& Service Management, C\+\+ and * Bullet item"
+        expected = "Consultant-L2 with Incident & Service Management, C++ and\n* Bullet item"
+        self.assertEqual(clean_description(raw_escaped), expected)
+
+    def test_salary_formatting_avoids_scientific_notation(self):
+        from jobspy_skills_based_module_filter_country_strict_fixed import salary
+        res1 = salary({"max_amount": 1200000, "currency": "INR", "interval": "yearly"})
+        self.assertEqual(res1, "INR Up to 1,200,000 per year")
+
+        res2 = salary({"min_amount": 1000000, "max_amount": 2300000, "currency": "INR", "interval": "yearly"})
+        self.assertEqual(res2, "INR 1,000,000 - 2,300,000 per year")
+
+        res3 = salary({"min_amount": 50000, "currency": "INR", "interval": "monthly"})
+        self.assertEqual(res3, "INR 50,000+ per month")
+
+        res4 = salary({"max_amount": "1.2e+06", "currency": "INR", "interval": "yearly"})
+        self.assertEqual(res4, "INR Up to 1,200,000 per year")
 
     def test_normalize_experience_returns_valid_bucket(self):
         from jobspy_skills_based_module_filter_country_strict_fixed import (

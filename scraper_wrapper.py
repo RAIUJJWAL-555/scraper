@@ -241,6 +241,8 @@ def format_and_save_records(
         )
         jd, _ = replace_experience_in_description(jd, experience)
         rd, _ = replace_experience_in_description(rd, experience)
+        jd = clean_description(jd)
+        rd = clean_description(rd)
 
         first_part = job_location.split(",")[0].strip() if job_location else ""
         city_name = "" if first_part in STATE_ONLY_NAMES else first_part

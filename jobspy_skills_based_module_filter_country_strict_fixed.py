@@ -737,11 +737,57 @@ def value(row, *keys):
     return ""
 
 
+def format_description_sections(text_content):
+    """Format job descriptions so topics, section headers, and bullet points have clear separation."""
+    if not text_content:
+        return ""
+    formatted = str(text_content)
+
+    headers = [
+        "Roles & Responsibilities:", "Roles and Responsibilities:",
+        "Detailed Role & Responsibility:", "Key Responsibilities:",
+        "Responsibilities:", "Requirements:", "Qualifications:",
+        "Work Location:", "Availability:", "Job Title:", "Company:",
+        "Job Category:", "Education:", "Experience Required:", "Key Skills:", "Salary:"
+    ]
+    headers = sorted(headers, key=len, reverse=True)
+    pattern = r"(?<!\n)\s*\b(" + "|".join(re.escape(h) for h in headers) + r")\s*"
+
+    def repl(m):
+        h = m.group(1)
+        if h in ("Job Title:", "Company:", "Job Category:"):
+            return f"\n{h} "
+        elif h == "Work Location:":
+            return f"\n\n{h} "
+        elif h == "Availability:":
+            return f"\n{h} "
+        else:
+            return f"\n\n{h}\n"
+
+    formatted = re.sub(pattern, repl, formatted)
+
+    # Put bullet points on new lines (* or • or + or - item)
+    formatted = re.sub(r"(?<=[^\n])\s+([*•])\s+", r"\n\1 ", formatted)
+    formatted = re.sub(r"(?<=[^\n])\s+(\+)\s+(?=[A-Z])", r"\n  + ", formatted)
+
+    # Clean multiple spaces / newlines
+    formatted = re.sub(r"[ \t]+", " ", formatted)
+    formatted = re.sub(r" *\n *", "\n", formatted)
+    formatted = re.sub(r"\n{3,}", "\n\n", formatted)
+
+    return formatted.strip()
+
+
 def clean_description(description):
+    if not description:
+        return ""
     result = text(description)
+    # Remove markdown backslash escapes: \- \& \+ \_ \* \( \) \[ \] etc.
+    result = re.sub(r"\\([\\`*_{}\[\]()#+\-.!&|<>~$:])", r"\1", result)
     result = result.replace("**", "").replace("__", "")
     result = re.sub(r"(?<!\w)\*(?!\s)", "", result)
     result = re.sub(r"(?<!\w)_(?!\s)", "", result)
+    result = format_description_sections(result)
     return result.strip()
 
 
@@ -891,6 +937,51 @@ def replace_experience_in_description(description, assigned_experience):
 # =========================================================
 # SALARY
 # =========================================================
+def format_salary_number(val):
+    try:
+        f = float(val)
+        if f.is_integer():
+            return f"{int(f):,}"
+        return f"{f:,.2f}".rstrip("0").rstrip(".")
+    except (ValueError, TypeError):
+        return str(val)
+
+
+def format_salary_interval(interval):
+    inv = str(interval or "").strip().lower()
+    if inv in ("yearly", "year", "annually", "annual"):
+        return "per year"
+    elif inv in ("monthly", "month"):
+        return "per month"
+    elif inv in ("weekly", "week"):
+        return "per week"
+    elif inv in ("daily", "day"):
+        return "per day"
+    elif inv in ("hourly", "hour"):
+        return "per hour"
+    elif inv:
+        return f"per {inv}" if not inv.startswith("per") else inv
+    return ""
+
+
+def clean_scientific_notation(text_val):
+    if not text_val:
+        return text_val
+    def fix_sci(m):
+        try:
+            val = float(m.group(0))
+            if val.is_integer():
+                return f"{int(val):,}"
+            return f"{val:,.2f}".rstrip("0").rstrip(".")
+        except Exception:
+            return m.group(0)
+
+    res = re.sub(r"\b\d+(?:\.\d+)?[eE][+-]?\d+\b", fix_sci, str(text_val))
+    res = re.sub(r"\bper\s+yearly\b", "per year", res, flags=re.IGNORECASE)
+    res = re.sub(r"\bper\s+monthly\b", "per month", res, flags=re.IGNORECASE)
+    return res
+
+
 def salary(row):
     """Use structured salary data first, then salary details in the description."""
     low = value(row, "min_amount")
@@ -901,16 +992,17 @@ def salary(row):
     try:
         if low != "" or high != "":
             if low != "" and high != "":
-                amount = f"{float(low):g} - {float(high):g}"
+                amount = f"{format_salary_number(low)} - {format_salary_number(high)}"
             elif low != "":
-                amount = f"{float(low):g}+"
+                amount = f"{format_salary_number(low)}+"
             else:
-                amount = f"Up to {float(high):g}"
+                amount = f"Up to {format_salary_number(high)}"
 
             result = f"{currency} {amount}".strip()
-            if interval:
-                result += f" per {interval}"
-            return result
+            inv_str = format_salary_interval(interval)
+            if inv_str:
+                result += f" {inv_str}"
+            return clean_scientific_notation(result)
     except (ValueError, TypeError):
         pass
 
@@ -928,7 +1020,7 @@ def salary(row):
     for pattern in patterns:
         match = re.search(pattern, description)
         if match:
-            return match.group(1).strip()
+            return clean_scientific_notation(match.group(1).strip())
 
     return "Not disclosed"
 
@@ -1056,7 +1148,7 @@ def build_jd_rd(description, title, company, module, location,
         jd_lines.append(f"Company: {company}")
     if module:
         jd_lines.append(f"Job Category: {module}")
-    jd_lines.append("Roles & Responsibilities:")
+    jd_lines.append("\nRoles & Responsibilities:\n")
     if jd_parts:
         jd_lines.extend(jd_parts)
     else:
@@ -1065,11 +1157,13 @@ def build_jd_rd(description, title, company, module, location,
             "Refer to the original job posting."
         )
     if location:
-        jd_lines.append(f"Work Location: {location}")
+        jd_lines.append(f"\nWork Location: {location}")
     if availability:
         jd_lines.append(f"Availability: {availability}")
 
     rd_lines = list(rd_parts)
+    if rd_lines and (education or experience or skills or salary_value):
+        rd_lines.append("")
     if education:
         rd_lines.append(f"Education: {education}")
     if experience:
@@ -1084,7 +1178,9 @@ def build_jd_rd(description, title, company, module, location,
             "Please verify these details in the original job posting."
         )
 
-    return "\n".join(jd_lines), "\n".join(rd_lines)
+    jd_result = format_description_sections("\n".join(jd_lines))
+    rd_result = format_description_sections("\n".join(rd_lines))
+    return jd_result, rd_result
 
 
 # =========================================================
